@@ -8,7 +8,7 @@ namespace legged_controller {
 using robot_model::FrameType;
 
 FSMState::FSMState(State id, const robot_model::QuadrupedRobot& model,
-                   const Parameters& params, const RobotState& state,
+                   const legged_parameters::Params& params, const RobotState& state,
                    const UserInput& input, RobotCommand& command,
                    const State& previous_state)
     : state_id(id),

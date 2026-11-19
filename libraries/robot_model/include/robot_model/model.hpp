@@ -5,13 +5,11 @@
 
 #include "robot_model/leg.hpp"
 namespace robot_model {
-using Parameters = legged_parameters::Params;
-
 // Kinematics and dynamics use the robot_model section of the shared parameter
 // snapshot.
 class QuadrupedRobot {
 public:
-    explicit QuadrupedRobot(const Parameters &params);
+    explicit QuadrupedRobot(const legged_parameters::Params &params);
     Vec3 getX(const Mat3x4 &qLegs) const;
     Mat3x4 getVecXP(const Mat3x4 &qLegs) const;
     // Inverse Kinematics — input: 3x4 foot positions in body/hip frame

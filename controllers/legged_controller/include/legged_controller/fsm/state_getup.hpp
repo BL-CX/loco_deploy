@@ -5,7 +5,7 @@ namespace legged_controller {
 class StateGetUp final : public FSMState {
 public:
     StateGetUp(const robot_model::QuadrupedRobot& model,
-               const Parameters& params, const RobotState& state,
+               const legged_parameters::Params& params, const RobotState& state,
                const UserInput& input, RobotCommand& command,
                const State& previous_state)
         : FSMState(State::GetUp, model, params, state, input, command,

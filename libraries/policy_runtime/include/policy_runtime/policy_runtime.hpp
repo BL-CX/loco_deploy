@@ -13,8 +13,6 @@
 
 namespace policy_runtime {
 
-using Parameters = policy_parameters::Params;
-
 struct PolicyInput {
     size_t episode = 0;        // Queue metadata; excluded from model observations.
     std::vector<float> q, dq;  // controller joint order
@@ -33,7 +31,7 @@ struct PolicyOutput {
 // Fixed parameters are supplied once; each Compute consumes one policy step.
 class PolicyRuntime {
 public:
-    PolicyRuntime(const Parameters& params, size_t num_of_dofs);
+    PolicyRuntime(const policy_parameters::Params& params, size_t num_of_dofs);
     void Reset();  // Initialize observations, outputs and episode history.
 
     // One policy step: observation -> history -> inference -> output; nullptr
@@ -45,7 +43,7 @@ public:
     const PolicyOutput* ComputeOutput(const std::vector<float>& actions);
 
 private:
-    const Parameters params_;
+    const policy_parameters::Params params_;
     const size_t num_of_dofs_;
     size_t num_observations_ = 0;
     ObservationBuffer history_obs_buf_;

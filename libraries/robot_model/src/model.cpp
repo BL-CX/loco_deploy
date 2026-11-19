@@ -3,7 +3,7 @@
 
 #include <stdexcept>
 namespace robot_model {
-QuadrupedRobot::QuadrupedRobot(const Parameters &params) {
+QuadrupedRobot::QuadrupedRobot(const legged_parameters::Params &params) {
     const auto &config = params.robot_model;
     if (config.hip_positions.size() != 12 || config.link_lengths.size() != 3 ||
         config.link_masses.size() != 3 || config.leg_inertia.size() != 6) {

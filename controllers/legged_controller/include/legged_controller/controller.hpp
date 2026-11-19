@@ -58,11 +58,11 @@ private:
 
     // Parameters are declared once and read as a snapshot during configuration.
     std::shared_ptr<legged_parameters::ParamListener> param_listener_;
+    legged_parameters::Params params_;
 
     // Deployment configuration.
     std::vector<std::string> imu_names_;
     bool effort_mode_ = false;
-    Parameters params_;
 
     // Control-thread data must outlive the FSM and the state references bound
     // to it.

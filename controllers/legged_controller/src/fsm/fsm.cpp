@@ -2,7 +2,7 @@
 
 namespace legged_controller {
 FSMStateList::FSMStateList(const robot_model::QuadrupedRobot &model,
-                           const Parameters &params, const Policies &policies,
+                           const legged_parameters::Params &params, const Policies &policies,
                            const RobotState &state, const UserInput &input,
                            RobotCommand &command, const State &previous_state)
     : passive(model, params, state, input, command, previous_state),
@@ -20,11 +20,11 @@ FSMStateList::FSMStateList(const robot_model::QuadrupedRobot &model,
       rl4(State::RL4, model, params, policies.policy4, state, input, command,
           previous_state) {}
 
-FSM::FSM(const Parameters &params, const Policies &policies,
+FSM::FSM(const legged_parameters::Params &params, const Policies &policies,
          const RobotState &state, const UserInput &input, RobotCommand &command)
-    : robot_model_(params),
-      params_(params),
+    : params_(params),
       policies_(policies),
+      robot_model_(params_),
       user_input_(input),
       robot_command_(command),
       state_list_(robot_model_, params_, policies_, state, input, command,

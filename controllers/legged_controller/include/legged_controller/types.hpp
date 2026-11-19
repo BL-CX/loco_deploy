@@ -1,7 +1,5 @@
 #pragma once
 #include <Eigen/Geometry>
-#include <legged_parameters/legged_parameters.hpp>
-#include <policy_runtime/policy_runtime.hpp>
 #include <robot_model/types.hpp>
 #include <string>
 #include <vector>
@@ -66,12 +64,6 @@ struct RobotCommand {
 struct UserInput {
     double lx = 0, ly = 0, rx = 0, ry = 0;
     UserCommand command = UserCommand::NONE;
-};
-
-using Parameters = legged_parameters::Params;
-
-struct Policies {
-    policy_runtime::Parameters policy0, policy1, policy2, policy3, policy4;
 };
 
 inline const char* StateToString(State state) {
