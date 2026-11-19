@@ -1,0 +1,22 @@
+# Go2 MuJoCo uses a 0.002 s physics timestep.
+/**:
+  ros__parameters:
+    update_rate: 500
+    use_sim_time: true
+
+controller_manager:
+  ros__parameters:
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+    legged_controller:
+      type: legged_controller/LeggedController
+imu_sensor_broadcaster:
+  ros__parameters:
+    sensor_name: imu
+    frame_id: imu_link
+legged_controller:
+  ros__parameters:
+    command_mode: effort
+    imu_name: imu
