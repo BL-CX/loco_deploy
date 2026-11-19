@@ -1,0 +1,6 @@
+<library path="legged_controller">
+  <class name="legged_controller/LeggedController" type="legged_controller::LeggedController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Passive, get-up, get-down and free-stand controller with hybrid joint commands.</description>
+  </class>
+</library>
