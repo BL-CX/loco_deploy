@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_model</name>
+  <version>0.1.0</version>
+  <description>Standalone quadruped kinematics and single-leg dynamics ported from rl_sar.</description>
+  <maintainer email="zyp@users.noreply.github.com">zyp</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <depend>legged_parameters</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
