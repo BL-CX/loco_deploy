@@ -36,7 +36,8 @@ public:
     State GetState() const;
 
 private:
-    enum class Mode { NORMAL, CHANGE };
+    enum class Mode { NORMAL,
+                      CHANGE };
     FSMState *getNextState(State state_id);
 
     // States are destroyed before the parameters and model they reference.

@@ -53,8 +53,8 @@ private:
         std::reference_wrapper<hardware_interface::LoanedStateInterface>>;
     std::array<CommandHandles, 5> commands_;
     std::array<StateHandles, 3> joint_states_;  // position, velocity, effort.
-    StateHandles imu_states_;  // quaternion w/x/y/z, angular velocity xyz,
-                               // acceleration xyz.
+    StateHandles imu_states_;                   // quaternion w/x/y/z, angular velocity xyz,
+                                                // acceleration xyz.
 
     // Parameters are declared once and read as a snapshot during configuration.
     std::shared_ptr<legged_parameters::ParamListener> param_listener_;

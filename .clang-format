@@ -11,3 +11,5 @@ AccessModifierOffset: -4
 
 # 大括号不换行；Google 默认就是 Attach
 BreakBeforeBraces: Attach
+
+ColumnLimit: 0

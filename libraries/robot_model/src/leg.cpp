@@ -415,7 +415,7 @@ Vec3 QuadrupedLeg::calcQ(Vec3 pEe, FrameType frame) {
     b4z = -_kneeLinkLength;
     a = _abadLinkLength;
     c = sqrt(pow(px, 2) + pow(py, 2) + pow(pz, 2));  // whole length
-    b = sqrt(pow(c, 2) - pow(a, 2));  // distance between shoulder and footpoint
+    b = sqrt(pow(c, 2) - pow(a, 2));                 // distance between shoulder and footpoint
 
     q1 = q1_ik(py, pz, b2y);
     q3 = q3_ik(b3z, b4z, b);

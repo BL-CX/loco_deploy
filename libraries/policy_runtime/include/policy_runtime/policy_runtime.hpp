@@ -16,7 +16,7 @@ namespace policy_runtime {
 using Parameters = policy_parameters::Params;
 
 struct PolicyInput {
-    size_t episode = 0;  // Queue metadata; excluded from model observations.
+    size_t episode = 0;        // Queue metadata; excluded from model observations.
     std::vector<float> q, dq;  // controller joint order
     std::array<float, 4> base_quat{1.0f, 0.0f, 0.0f,
                                    0.0f};  // wxyz, body -> world

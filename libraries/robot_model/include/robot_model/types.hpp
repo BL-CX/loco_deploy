@@ -8,7 +8,8 @@ using Vec12 = Eigen::Matrix<double, 12, 1>;
 using Mat3x3 = Eigen::Matrix3d;
 using Mat3x4 = Eigen::Matrix<double, 3, 4>;
 // All joint vectors and matrix columns use FR, FL, RR, RL order.
-enum class FrameType { BODY, HIP };
+enum class FrameType { BODY,
+                       HIP };
 inline Mat3x4 vec12ToVec34(const Vec12& vec12) {
     return Eigen::Map<const Mat3x4>(vec12.data());
 }

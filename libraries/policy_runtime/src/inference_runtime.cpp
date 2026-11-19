@@ -76,11 +76,11 @@ private:
     std::string model_path_;  ///< Model file path
 
 #ifdef USE_ONNX
-    std::unique_ptr<Ort::Session> session_;       ///< ONNX inference session
-    std::unique_ptr<Ort::Env> env_;               ///< ONNX runtime environment
-    Ort::MemoryInfo memory_info_;                 ///< Memory information
-    std::vector<std::string> input_node_names_;   ///< Input node names
-    std::vector<std::string> output_node_names_;  ///< Output node names
+    std::unique_ptr<Ort::Session> session_;            ///< ONNX inference session
+    std::unique_ptr<Ort::Env> env_;                    ///< ONNX runtime environment
+    Ort::MemoryInfo memory_info_;                      ///< Memory information
+    std::vector<std::string> input_node_names_;        ///< Input node names
+    std::vector<std::string> output_node_names_;       ///< Output node names
     std::vector<std::vector<int64_t>> input_shapes_;   ///< Input shapes
     std::vector<std::vector<int64_t>> output_shapes_;  ///< Output shapes
 #endif
