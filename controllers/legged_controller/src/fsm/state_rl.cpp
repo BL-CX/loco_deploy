@@ -1,6 +1,8 @@
 #include "legged_controller/fsm/state_rl.hpp"
 
 #include <chrono>
+#include <rclcpp/logger.hpp>
+#include <rclcpp/logging.hpp>
 
 namespace legged_controller {
 StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,
@@ -9,18 +11,20 @@ StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,
                  const RobotState &state, const UserInput &input,
                  RobotCommand &command, const State &previous_state)
     : FSMState(id, model, params, state, input, command, previous_state),
-      runtime_(policy, params.joints.size()),
       policy_period_(policy.policy_period) {
     input_queue_.set_capacity(1);
     output_queue_.set_capacity(1);
     policy_input_.q.resize(12);
     policy_input_.dq.resize(12);
+    if (policy.model_path.empty()) return;
+    runtime_ = std::make_unique<policy_runtime::PolicyRuntime>(
+        policy, params_.joints.size());
     worker_ = std::thread(&StateRL::runPolicy, this);
 }
 
 StateRL::~StateRL() {
     stopping_ = true;
-    worker_.join();
+    if (worker_.joinable()) worker_.join();
 }
 
 void StateRL::enter() {
@@ -34,6 +38,7 @@ void StateRL::exit() {
 }
 
 void StateRL::run() {
+    if (!runtime_) return;
     sendInput(episode_);
     if (output_queue_.try_pop(policy_output_) &&
         policy_output_.episode == episode_) {
@@ -84,12 +89,12 @@ void StateRL::runPolicy() {
             input);  // Keep the previous snapshot if no newer one arrived.
         if (input.episode != 0) {
             if (input.episode != episode) {
-                runtime_.Reset();
+                runtime_->Reset();
                 episode = input.episode;
             }
             policy_runtime::PolicyOutput output;
             try {
-                if (const auto *result = runtime_.Compute(input)) {
+                if (const auto *result = runtime_->Compute(input)) {
                     output = *result;
                 }
             } catch (const std::exception &) {
@@ -105,7 +110,7 @@ void StateRL::runPolicy() {
 }
 
 State StateRL::checkChange() const {
-    if (inference_failed_) {
+    if (!runtime_ || inference_failed_) {
         return State::Passive;
     }
     switch (user_input_.command) {

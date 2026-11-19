@@ -3,6 +3,7 @@
 #include <tbb/concurrent_queue.h>
 
 #include <atomic>
+#include <memory>
 #include <policy_runtime/policy_runtime.hpp>
 #include <thread>
 
@@ -25,10 +26,9 @@ private:
     void sendInput(size_t episode);
     void runPolicy();
 
-    policy_runtime::PolicyRuntime runtime_;
-    policy_runtime::PolicyInput policy_input_;  // Control-thread snapshot.
-    policy_runtime::PolicyOutput
-        policy_output_;  // Control-thread receive buffer.
+    std::unique_ptr<policy_runtime::PolicyRuntime> runtime_;
+    policy_runtime::PolicyInput policy_input_;    // Control-thread snapshot.
+    policy_runtime::PolicyOutput policy_output_;  // Control-thread receive buffer.
     const double policy_period_;
     tbb::concurrent_bounded_queue<policy_runtime::PolicyInput> input_queue_;
     tbb::concurrent_bounded_queue<policy_runtime::PolicyOutput> output_queue_;

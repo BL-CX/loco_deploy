@@ -48,38 +48,29 @@ policy_parameters:
     read_only: true
     default_value: []
     validation:
-      fixed_size<>: 12
       unique<>: null
       lower_element_bounds<>: 0
       upper_element_bounds<>: 11
   default_dof_pos:
     type: double_array
-    description: Training default positions in policy order.
+    description: Training default positions in policy order; required when RL is enabled.
     read_only: true
     default_value: []
-    validation:
-      fixed_size<>: 12
   rl_kp:
     type: double_array
-    description: Policy position gains in policy order.
+    description: Policy position gains in policy order; required when RL is enabled.
     read_only: true
     default_value: []
-    validation:
-      fixed_size<>: 12
   rl_kd:
     type: double_array
-    description: Policy velocity gains in policy order.
+    description: Policy velocity gains in policy order; required when RL is enabled.
     read_only: true
     default_value: []
-    validation:
-      fixed_size<>: 12
   action_scale:
     type: double_array
-    description: Action scales in policy order.
+    description: Action scales in policy order; required when RL is enabled.
     read_only: true
     default_value: []
-    validation:
-      fixed_size<>: 12
   clip_actions_lower:
     type: double_array
     description: Optional lower action bounds.
