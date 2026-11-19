@@ -1,0 +1,16 @@
+# Joint order: FR / FL / RR / RL, then hip / thigh / calf.
+legged_controller:
+  ros__parameters:
+    joints: [FR_hip_joint, FR_thigh_joint, FR_calf_joint, FL_hip_joint, FL_thigh_joint, FL_calf_joint,
+      RR_hip_joint, RR_thigh_joint, RR_calf_joint, RL_hip_joint, RL_thigh_joint, RL_calf_joint]
+    torque_limits: [23.5, 23.5, 23.5, 23.5, 23.5, 23.5, 23.5, 23.5, 23.5, 23.5, 23.5, 23.5]
+    fsm:
+      stand_dof_pos: [0.0, 0.8, -1.5, 0.0, 0.8, -1.5, 0.0, 0.8, -1.5, 0.0, 0.8, -1.5]
+      lie_dof_pos: [0.0, 1.36, -2.65, 0.0, 1.36, -2.65, 0.0, 1.36, -2.65, 0.0, 1.36, -2.65]
+      fixed_kp: [80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0]
+      fixed_kd: [3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0]
+      passive_kd: 5.0
+    robot_model:
+      hip_positions: [0.1934, -0.0465, 0.0, 0.1934, 0.0465, 0.0, -0.1934, -0.0465, 0.0, -0.1934, 0.0465,
+        0.0]
+      link_lengths: [0.0955, 0.213, 0.213]

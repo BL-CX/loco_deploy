@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>legged_bringup</name>
+  <version>0.1.0</version>
+  <description>Robot deployment profiles and launch files for legged_sar.</description>
+  <maintainer email="zyp@users.noreply.github.com">zyp</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>go2_description</exec_depend>
+  <exec_depend>mei_description</exec_depend>
+  <exec_depend>legged_controller</exec_depend>
+  <exec_depend>keyboard_input</exec_depend>
+  <exec_depend>mujoco_interface</exec_depend>
+  <exec_depend>mujoco_ros2_control</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>imu_sensor_broadcaster</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
