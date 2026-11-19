@@ -1,0 +1,108 @@
+legged_parameters:
+  update_rate:
+    type: int
+    description: Control rate shared with controller_manager through ROS wildcard
+      parameters.
+    read_only: true
+    validation:
+      gt<>:
+      - 0
+  joints:
+    type: string_array
+    description: Controller joint order; current quadruped implementation requires
+      12 joints.
+    read_only: true
+    validation:
+      fixed_size<>: 12
+      unique<>: null
+  command_mode:
+    type: string
+    description: Hardware command interface mode.
+    read_only: true
+    default_value: effort
+    validation:
+      one_of<>:
+      - - effort
+        - hybrid
+  imu_name:
+    type: string
+    description: IMU sensor interface prefix.
+    read_only: true
+    default_value: imu
+  torque_limits:
+    type: double_array
+    description: Final PD plus feedforward torque limits, in controller order.
+    read_only: true
+    validation:
+      fixed_size<>: 12
+      lower_element_bounds<>: 0.0
+  fsm:
+    stand_dof_pos:
+      type: double_array
+      description: Standing positions in controller order.
+      read_only: true
+      validation:
+        fixed_size<>: 12
+    lie_dof_pos:
+      type: double_array
+      description: Lying positions in controller order.
+      read_only: true
+      validation:
+        fixed_size<>: 12
+    fixed_kp:
+      type: double_array
+      description: Position gains for ordinary FSM states.
+      read_only: true
+      validation:
+        fixed_size<>: 12
+    fixed_kd:
+      type: double_array
+      description: Velocity gains for ordinary FSM states.
+      read_only: true
+      validation:
+        fixed_size<>: 12
+    passive_kd:
+      type: double
+      description: Passive damping gain.
+      read_only: true
+      default_value: 5.0
+      validation:
+        gt_eq<>:
+        - 0.0
+  robot_model:
+    hip_positions:
+      type: double_array
+      description: Four body-frame hip origins in FR/FL/RR/RL order.
+      read_only: true
+      validation:
+        fixed_size<>: 12
+    link_lengths:
+      type: double_array
+      description: Abad, thigh and calf link lengths in metres.
+      read_only: true
+      validation:
+        fixed_size<>: 3
+        lower_element_bounds<>: 1.0e-06
+    link_masses:
+      type: double_array
+      description: Optional link masses.
+      read_only: true
+      default_value:
+      - 0.0
+      - 0.0
+      - 0.0
+      validation:
+        fixed_size<>: 3
+    leg_inertia:
+      type: double_array
+      description: Optional ix1, iy2, iy3, pc1y, pc2z, pc3z.
+      read_only: true
+      default_value:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      validation:
+        fixed_size<>: 6

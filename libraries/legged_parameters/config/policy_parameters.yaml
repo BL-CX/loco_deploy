@@ -1,0 +1,150 @@
+policy_parameters:
+  model_path:
+    type: string
+    description: Absolute model path for this policy.
+    read_only: true
+  policy_period:
+    type: double
+    description: Seconds per policy inference step.
+    read_only: true
+    default_value: 0.02
+    validation:
+      gt<>:
+      - 0.0
+  observations:
+    type: string_array
+    description: Observation concatenation order.
+    read_only: true
+    default_value: []
+    validation:
+      unique<>: null
+      subset_of<>:
+      - - ang_vel
+        - gravity_vec
+        - commands
+        - phase
+        - dof_pos
+        - dof_vel
+        - actions
+  observations_history:
+    type: int_array
+    description: Frame ages in model input order; 0 is current, empty disables history.
+    read_only: true
+    default_value: []
+    validation:
+      lower_element_bounds<>: 0
+  observations_history_priority:
+    type: string
+    description: Concatenate by complete frames or by observation terms.
+    read_only: true
+    default_value: time
+    validation:
+      one_of<>:
+      - - time
+        - term
+  rl_joint_mapping:
+    type: int_array
+    description: Policy index to controller joint index; required when RL is enabled.
+    read_only: true
+    default_value: []
+    validation:
+      fixed_size<>: 12
+      unique<>: null
+      lower_element_bounds<>: 0
+      upper_element_bounds<>: 11
+  default_dof_pos:
+    type: double_array
+    description: Training default positions in policy order.
+    read_only: true
+    default_value: []
+    validation:
+      fixed_size<>: 12
+  rl_kp:
+    type: double_array
+    description: Policy position gains in policy order.
+    read_only: true
+    default_value: []
+    validation:
+      fixed_size<>: 12
+  rl_kd:
+    type: double_array
+    description: Policy velocity gains in policy order.
+    read_only: true
+    default_value: []
+    validation:
+      fixed_size<>: 12
+  action_scale:
+    type: double_array
+    description: Action scales in policy order.
+    read_only: true
+    default_value: []
+    validation:
+      fixed_size<>: 12
+  clip_actions_lower:
+    type: double_array
+    description: Optional lower action bounds.
+    read_only: true
+    default_value: []
+  clip_actions_upper:
+    type: double_array
+    description: Optional upper action bounds.
+    read_only: true
+    default_value: []
+  clip_obs:
+    type: double
+    description: clip obs.
+    read_only: true
+    default_value: 100.0
+    validation:
+      gt<>:
+      - 0.0
+  ang_vel_scale:
+    type: double
+    description: ang vel scale.
+    read_only: true
+    default_value: 1.0
+    validation:
+      gt_eq<>:
+      - 0.0
+  dof_pos_scale:
+    type: double
+    description: dof pos scale.
+    read_only: true
+    default_value: 1.0
+    validation:
+      gt_eq<>:
+      - 0.0
+  dof_vel_scale:
+    type: double
+    description: dof vel scale.
+    read_only: true
+    default_value: 1.0
+    validation:
+      gt_eq<>:
+      - 0.0
+  commands_rate_max:
+    type: double
+    description: commands rate max.
+    read_only: true
+    default_value: 0.1
+    validation:
+      gt_eq<>:
+      - 0.0
+  phase_period:
+    type: double
+    description: phase period.
+    read_only: true
+    default_value: 0.6
+    validation:
+      gt<>:
+      - 0.0
+  commands_scale:
+    type: double_array
+    description: vx, vy and yaw-rate scales.
+    read_only: true
+    default_value:
+    - 1.0
+    - 1.0
+    - 1.0
+    validation:
+      fixed_size<>: 3

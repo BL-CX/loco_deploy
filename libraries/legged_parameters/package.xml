@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>legged_parameters</name>
+  <version>0.1.0</version>
+  <description>Shared generated parameters for the quadruped controller and computation libraries.</description>
+  <maintainer email="zyp@users.noreply.github.com">zyp</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>generate_parameter_library</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
