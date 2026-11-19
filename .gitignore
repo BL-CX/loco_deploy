@@ -1,0 +1,11 @@
+.vscode
+log
+install
+build
+*.log
+*.tmp
+.deps/
+__pycache__/
+
+
+.pytest_cache/
