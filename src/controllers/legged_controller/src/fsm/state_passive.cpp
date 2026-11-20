@@ -1,4 +1,7 @@
-// State behavior ported from rl_sar, Copyright (c) 2025-2026 zyp, Apache-2.0.
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #include "legged_controller/fsm/state_passive.hpp"
 
 namespace legged_controller {

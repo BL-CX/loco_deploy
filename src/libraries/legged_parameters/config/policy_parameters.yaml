@@ -1,11 +1,11 @@
 policy_parameters:
   model_path:
     type: string
-    description: Absolute model path for this policy.
+    description: Absolute model path; an empty string disables this policy.
     read_only: true
   policy_period:
     type: double
-    description: Seconds per policy inference step.
+    description: Policy inference interval in seconds.
     read_only: true
     default_value: 0.02
     validation:
@@ -13,7 +13,7 @@ policy_parameters:
       - 0.0
   observations:
     type: string_array
-    description: Observation concatenation order.
+    description: Observation terms in model input order.
     read_only: true
     default_value: []
     validation:
@@ -28,14 +28,14 @@ policy_parameters:
         - actions
   observations_history:
     type: int_array
-    description: Frame ages in model input order; 0 is current, empty disables history.
+    description: Frame ages in model input order; 0 selects the current frame, and an empty list uses only the current frame.
     read_only: true
     default_value: []
     validation:
       lower_element_bounds<>: 0
   observations_history_priority:
     type: string
-    description: Concatenate by complete frames or by observation terms.
+    description: History layout grouped by complete frames (time) or observation terms (term).
     read_only: true
     default_value: time
     validation:
@@ -53,7 +53,7 @@ policy_parameters:
       upper_element_bounds<>: 11
   default_dof_pos:
     type: double_array
-    description: Training default positions in policy order; required when RL is enabled.
+    description: Default joint positions in radians and policy order; required when RL is enabled.
     read_only: true
     default_value: []
   rl_kp:
@@ -83,7 +83,7 @@ policy_parameters:
     default_value: []
   clip_obs:
     type: double
-    description: clip obs.
+    description: Symmetric observation clipping limit after scaling.
     read_only: true
     default_value: 100.0
     validation:
@@ -91,7 +91,7 @@ policy_parameters:
       - 0.0
   ang_vel_scale:
     type: double
-    description: ang vel scale.
+    description: Scale applied to body angular velocity observations.
     read_only: true
     default_value: 1.0
     validation:
@@ -99,7 +99,7 @@ policy_parameters:
       - 0.0
   dof_pos_scale:
     type: double
-    description: dof pos scale.
+    description: Scale applied to joint position offsets from the default pose.
     read_only: true
     default_value: 1.0
     validation:
@@ -107,7 +107,7 @@ policy_parameters:
       - 0.0
   dof_vel_scale:
     type: double
-    description: dof vel scale.
+    description: Scale applied to joint velocity observations.
     read_only: true
     default_value: 1.0
     validation:
@@ -115,7 +115,7 @@ policy_parameters:
       - 0.0
   commands_rate_max:
     type: double
-    description: commands rate max.
+    description: Maximum change per inference step for each unscaled velocity command.
     read_only: true
     default_value: 0.1
     validation:
@@ -123,7 +123,7 @@ policy_parameters:
       - 0.0
   phase_period:
     type: double
-    description: phase period.
+    description: Gait phase period in seconds.
     read_only: true
     default_value: 0.6
     validation:
@@ -131,7 +131,7 @@ policy_parameters:
       - 0.0
   commands_scale:
     type: double_array
-    description: vx, vy and yaw-rate scales.
+    description: Scales for forward velocity, lateral velocity, and yaw-rate commands.
     read_only: true
     default_value:
     - 1.0

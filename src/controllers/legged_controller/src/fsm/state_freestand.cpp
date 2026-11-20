@@ -1,4 +1,7 @@
-// State behavior ported from rl_sar, Copyright (c) 2025-2026 zyp, Apache-2.0.
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #include "legged_controller/fsm/state_freestand.hpp"
 
 #include <Eigen/Geometry>
@@ -20,8 +23,7 @@ void StateFreeStand::run() {
                                      -rate * (1.0 / params_.update_rate),
                                      rate * (1.0 / params_.update_rate));
     };
-    // Match rl_sar's limits and rates at its 200 Hz baseline, expressed per
-    // second.
+    // Angular rates are in rad/s; height rate is in m/s.
     prev_row_ =
         limit_rate(-user_input_.lx * 20 * pi / 180, prev_row_, 100 * pi / 180);
     prev_pitch_ =

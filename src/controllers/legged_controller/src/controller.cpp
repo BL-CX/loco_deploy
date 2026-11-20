@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #include "legged_controller/controller.hpp"
 
 #include <algorithm>
@@ -50,8 +54,7 @@ CallbackReturn LeggedController::on_init() {
     return CallbackReturn::SUCCESS;
 }
 
-// on_configure(): read deployment parameters and construct the FSM.
-// No interface binding or control execution happens here.
+// Read deployment parameters and construct the FSM during configuration.
 void LeggedController::configure_robot() {
     params_ = param_listener_->get_params();
     for (const auto *values : {&params_.torque_limits, &params_.fsm.fixed_kp,
@@ -82,7 +85,6 @@ void LeggedController::configure_robot() {
 
     effort_mode_ = params_.command_mode == "effort";
 
-    // Assemble objects only after reading the deployment configuration.
     for (auto &interfaces : joint_states_) {
         interfaces.reserve(12);
     }
@@ -219,8 +221,7 @@ CallbackReturn LeggedController::on_deactivate(
 }
 
 CallbackReturn LeggedController::on_cleanup(const rclcpp_lifecycle::State &) {
-    // Cleanup is outside the control loop; an in-flight inference may finish
-    // before join.
+    // Join inference workers during cleanup, outside the control loop.
     fsm_.reset();
     imu_states_.clear();
     for (auto &interfaces : joint_states_) {
@@ -255,7 +256,7 @@ void LeggedController::write_command(const RobotCommand &command,
                                      const RobotState &state) {
     const auto &motor_command = command.motor_command;
     if (effort_mode_) {
-        // PD + feedforward; motor_command.tau remains the feedforward term.
+        // Combine PD feedback and feedforward torque before applying limits.
         for (int i = 0; i < 12; ++i) {
             const double tau =
                 motor_command.tau[i] +

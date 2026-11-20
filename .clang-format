@@ -1,15 +1,15 @@
-# 基于 Google，仅适配 4 空格缩进；大括号保持 Attach（不换行）
+# Google style with four-space indentation and attached braces.
 BasedOnStyle: Google
 Language: Cpp
 Standard: c++17
 
-# 4 空格缩进
+# Indent each scope by four spaces.
 IndentWidth: 4
 
-# 让 public:/private:/protected: 与 class 对齐
+# Align access specifiers with the class declaration.
 AccessModifierOffset: -4
 
-# 大括号不换行；Google 默认就是 Attach
+# Keep opening braces on the same line.
 BreakBeforeBraces: Attach
 
 ColumnLimit: 0

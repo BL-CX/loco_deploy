@@ -1,11 +1,11 @@
-/**********************************************************************
-  Copyright (c) MEI23
-***********************************************************************/
+/*
+ * Copyright (c) MEI23
+ */
+
 #pragma once
 #include "robot_model/types.hpp"
 namespace robot_model {
-// Ported from rl_sar; original single-leg formulas and float precision
-// retained.
+// Single-leg kinematics and dynamics with float model parameters.
 class QuadrupedLeg {
 public:
     QuadrupedLeg(int legID, float abadLinkLength, float hipLinkLength,

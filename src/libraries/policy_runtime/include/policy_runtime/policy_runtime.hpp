@@ -1,5 +1,7 @@
-// Copyright (c) 2024-2025 Ziqi Fan
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #pragma once
 
 #include <array>
@@ -15,27 +17,27 @@ namespace policy_runtime {
 
 struct PolicyInput {
     size_t episode = 0;        // Queue metadata; excluded from model observations.
-    std::vector<float> q, dq;  // controller joint order
+    std::vector<float> q, dq;  // Controller joint order.
     std::array<float, 4> base_quat{1.0f, 0.0f, 0.0f,
-                                   0.0f};  // wxyz, body -> world
-    std::array<float, 3> ang_vel{};        // body frame
-    std::array<float, 3> commands{};       // vx, vy, yaw rate
+                                   0.0f};  // Quaternion in w, x, y, z order; body to world.
+    std::array<float, 3> ang_vel{};        // Body-frame angular velocity in rad/s.
+    std::array<float, 3> commands{};       // Forward, lateral, and yaw commands before rate limiting and scaling.
 };
 
 struct PolicyOutput {
     size_t episode = 0;  // Match outputs to the current policy episode.
     std::vector<float> q, dq, kp, kd,
-        tau;  // controller joint order; tau is feed-forward only
+        tau;  // Controller joint order; tau contains feedforward torque only.
 };
 
-// Fixed parameters are supplied once; each Compute consumes one policy step.
+// Fixed policy parameters and state for one inference sequence.
 class PolicyRuntime {
 public:
     PolicyRuntime(const policy_parameters::Params& params, size_t num_of_dofs);
     void Reset();  // Initialize observations, outputs and episode history.
 
-    // One policy step: observation -> history -> inference -> output; nullptr
-    // on inference failure.
+    // Compute one policy step; return nullptr if model output is invalid.
+    // Invalid observations may throw an exception.
     const PolicyOutput* Compute(const PolicyInput& input);
     // One clipped observation frame, in configured term order.
     const std::vector<float>& ComputeObservation(const PolicyInput& input);

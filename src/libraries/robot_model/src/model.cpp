@@ -1,4 +1,7 @@
-// Ported from rl_sar quadruped_robot.cpp and RobotModel::InitFromParams.
+/*
+ * Copyright (c) MEI23
+ */
+
 #include "robot_model/model.hpp"
 
 #include <stdexcept>

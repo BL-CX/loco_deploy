@@ -1,4 +1,4 @@
-"""Start MuJoCo and its controller manager; controllers are spawned by bringup."""
+"""Launch MuJoCo and the controller manager without spawning controllers."""
 import xacro
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction, Shutdown
@@ -12,7 +12,7 @@ def launch_setup(context):
     ros2_control_file = LaunchConfiguration("ros2_control_file").perform(context)
     headless = LaunchConfiguration("headless").perform(context)
 
-    # Expand directly so paths containing spaces do not need shell quoting.
+    # Expand Xacro directly to support paths containing spaces.
     robot_description = xacro.process_file(xacro_file, mappings={"headless": headless}).toxml()
     return [
         Node(
@@ -37,8 +37,8 @@ def launch_setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("xacro_file", description="Robot Xacro defining MuJoCo hardware and scene."),
-        DeclareLaunchArgument("ros2_control_file", description="ROS parameters for the controller manager."),
+        DeclareLaunchArgument("xacro_file", description="Robot Xacro defining the MuJoCo model and hardware interfaces."),
+        DeclareLaunchArgument("ros2_control_file", description="Controller manager parameter file."),
         DeclareLaunchArgument("headless", default_value="false", choices=["true", "false"]),
         OpaqueFunction(function=launch_setup),
     ])

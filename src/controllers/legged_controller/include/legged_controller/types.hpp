@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #pragma once
 #include <Eigen/Geometry>
 #include <robot_model/types.hpp>
@@ -8,8 +12,7 @@ namespace legged_controller {
 using robot_model::Mat3x4;
 using robot_model::Vec12;
 
-// View generated joint arrays as Eigen values at the point of use; no parameter
-// copies.
+// View parameter arrays as Eigen vectors without copying.
 inline Eigen::Map<const Vec12> JointVector(const std::vector<double>& values) {
     return Eigen::Map<const Vec12>(values.data());
 }
@@ -42,8 +45,7 @@ struct RobotState {
     struct MotorState {
         Vec12 q = Vec12::Zero();
         Vec12 dq = Vec12::Zero();
-        Vec12 tau = Vec12::Zero();  // Effort feedback from the hardware state
-                                    // interface.
+        Vec12 tau = Vec12::Zero();  // Measured joint effort.
     } motor_state;
     struct Imu {
         Eigen::Quaterniond quaternion = Eigen::Quaterniond::Identity();
@@ -58,7 +60,7 @@ struct RobotCommand {
         Vec12 kp = Vec12::Zero();
         Vec12 kd = Vec12::Zero();
         Vec12 tau =
-            Vec12::Zero();  // Feedforward, never the complete PD torque.
+            Vec12::Zero();  // Feedforward torque; PD terms are applied separately.
     } motor_command;
 };
 struct UserInput {

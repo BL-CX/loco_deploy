@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 project(legged_parameters)
 find_package(ament_cmake REQUIRED)
 find_package(generate_parameter_library REQUIRED)
-# A shared generated type keeps robot_model and policy_runtime independent of the controller plugin.
+# Generate shared robot and policy parameter types.
 generate_parameter_library(legged_parameters config/parameters.yaml)
 generate_parameter_library(policy_parameters config/policy_parameters.yaml)
 install(TARGETS legged_parameters policy_parameters EXPORT export_legged_parameters)

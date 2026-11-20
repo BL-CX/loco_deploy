@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) MEI23
+ */
+
 #pragma once
 
 #include <Eigen/Dense>

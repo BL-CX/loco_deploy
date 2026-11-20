@@ -2,7 +2,7 @@
 <package format="3">
   <name>policy_runtime</name>
   <version>0.1.0</version>
-  <description>Synchronous rl_sar-compatible observation, inference and joint-action runtime.</description>
+  <description>Observation history, model inference, and policy-to-joint command mapping.</description>
   <maintainer email="zyp@users.noreply.github.com">zyp</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

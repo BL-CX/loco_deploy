@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #pragma once
 #include <array>
 #include <atomic>
@@ -52,11 +56,11 @@ private:
     using StateHandles = std::vector<
         std::reference_wrapper<hardware_interface::LoanedStateInterface>>;
     std::array<CommandHandles, 5> commands_;
-    std::array<StateHandles, 3> joint_states_;  // position, velocity, effort.
-    StateHandles imu_states_;                   // quaternion w/x/y/z, angular velocity xyz,
-                                                // acceleration xyz.
+    std::array<StateHandles, 3> joint_states_;  // Position, velocity, and effort.
+    StateHandles imu_states_;                   // Quaternion (w, x, y, z), angular velocity (x, y, z),
+                                                // and linear acceleration (x, y, z).
 
-    // Parameters are declared once and read as a snapshot during configuration.
+    // Declare parameters once and read a snapshot during configuration.
     std::shared_ptr<legged_parameters::ParamListener> param_listener_;
     legged_parameters::Params params_;
 
@@ -64,13 +68,12 @@ private:
     std::vector<std::string> imu_names_;
     bool effort_mode_ = false;
 
-    // Control-thread data must outlive the FSM and the state references bound
-    // to it.
+    // These buffers must outlive the FSM states that reference them.
     RobotState robot_state_;
     UserInput user_input_;
     RobotCommand robot_command_;
 
-    // FSM owns the model, states and parameters.
+    // The FSM owns its model, states, and parameter snapshots.
     std::unique_ptr<FSM> fsm_;
 
     // Non-RT input callback -> RT update.

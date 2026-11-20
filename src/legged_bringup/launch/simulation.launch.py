@@ -1,4 +1,4 @@
-"""Start MuJoCo and load controllers from the robot's standard ROS parameter files."""
+"""Launch robot simulation, controllers, and optional input devices."""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition
@@ -57,10 +57,10 @@ def generate_launch_description():
         DeclareLaunchArgument("robot", default_value="go2"),
         DeclareLaunchArgument("ros2_control_file", default_value=PathJoinSubstitution([
             description, "config", "ros2_control.yaml",
-        ]), description="Manager and broadcaster YAML."),
+        ]), description="Controller manager and broadcaster parameter file."),
         DeclareLaunchArgument("xacro_file", default_value=PathJoinSubstitution([
             description, "xacro", "mujoco.xacro",
-        ]), description="Robot MuJoCo Xacro."),
+        ]), description="Robot Xacro defining the MuJoCo model and hardware interfaces."),
         DeclareLaunchArgument("headless", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("joystick", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("keyboard", default_value="false", choices=["true", "false"]),

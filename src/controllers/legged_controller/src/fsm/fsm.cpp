@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #include "legged_controller/fsm/fsm.hpp"
 
 namespace legged_controller {

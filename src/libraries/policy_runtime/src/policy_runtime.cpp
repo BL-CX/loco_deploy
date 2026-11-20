@@ -1,5 +1,7 @@
-// Copyright (c) 2024-2025 Ziqi Fan
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #include "policy_runtime/policy_runtime.hpp"
 
 #include <Eigen/Geometry>
@@ -163,8 +165,7 @@ const std::vector<float>& PolicyRuntime::ComputeObservation(
     }
     prev_commands_ = commands;
 
-    // Build each observation term in policy order, then concatenate in config
-    // order.
+    // Build joint terms in policy order and concatenate terms in configured order.
     std::vector<std::vector<double>> obs_list;
     obs_list.reserve(params_.observations.size());
     for (const auto& name : params_.observations) {

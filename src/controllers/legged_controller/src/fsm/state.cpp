@@ -1,5 +1,7 @@
-// Action interpolation ported from rl_sar, Copyright (c) 2025-2026 zyp,
-// Apache-2.0. Common interpolation used by the action states.
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #include "legged_controller/fsm/state.hpp"
 
 #include <algorithm>

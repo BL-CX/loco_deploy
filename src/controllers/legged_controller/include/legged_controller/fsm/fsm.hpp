@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026-2027 xjtuir zyp
+ */
+
 #pragma once
 
 #include <legged_parameters/policy_parameters.hpp>

@@ -2,7 +2,7 @@
 <package format="3">
   <name>mujoco_interface</name>
   <version>0.1.0</version>
-  <description>Robot-independent launch frontend for mujoco_ros2_control.</description>
+  <description>Launch MuJoCo simulation and its ROS 2 controller manager.</description>
   <maintainer email="zyp@users.noreply.github.com">zyp</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
