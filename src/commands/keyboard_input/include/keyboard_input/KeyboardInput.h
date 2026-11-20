@@ -5,6 +5,7 @@
 #ifndef KEYBOARDINPUT_H
 #define KEYBOARDINPUT_H
 #include <termios.h>
+#include <unistd.h>
 
 #include <control_input_msgs/msg/inputs.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -23,7 +24,12 @@ class KeyboardInput final : public rclcpp::Node {
 public:
     KeyboardInput();
 
-    ~KeyboardInput() override { tcsetattr(STDIN_FILENO, TCSANOW, &old_tio_); }
+    ~KeyboardInput() override {
+        if (terminal_fd_ >= 0) {
+            tcsetattr(terminal_fd_, TCSANOW, &old_tio_);
+            close(terminal_fd_);
+        }
+    }
 
 private:
     void timer_callback();
@@ -31,18 +37,14 @@ private:
     void check_command(char key);
     void check_value(char key);
 
-    static bool kbhit();
-
     control_input_msgs::msg::Inputs inputs_;
     rclcpp::Publisher<control_input_msgs::msg::Inputs>::SharedPtr publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
 
-    bool just_published_ = false;
-    int reset_count_ = 0;
-
-    float sensitivity_left_ = 0.05;
-    float sensitivity_right_ = 0.05;
-    termios old_tio_{}, new_tio_{};
+    float sensitivity_left_ = 0.1;
+    float sensitivity_right_ = 0.1;
+    int terminal_fd_ = -1;
+    termios old_tio_{};
 };
 
 #endif  // KEYBOARDINPUT_H

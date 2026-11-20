@@ -6,7 +6,7 @@
 
 using std::placeholders::_1;
 
-JoystickInput::JoystickInput() : Node("joysick_input_node") {
+JoystickInput::JoystickInput() : Node("joystick_input_node") {
     publisher_ =
         create_publisher<control_input_msgs::msg::Inputs>("control_input", 10);
     subscription_ = create_subscription<sensor_msgs::msg::Joy>(
@@ -14,36 +14,35 @@ JoystickInput::JoystickInput() : Node("joysick_input_node") {
 }
 
 void JoystickInput::joy_callback(sensor_msgs::msg::Joy::SharedPtr msg) {
-    if (msg->buttons.size() < 8 || msg->axes.size() < 5) {
-        inputs_ = control_input_msgs::msg::Inputs();
-        inputs_.command = 1;
+    inputs_ = control_input_msgs::msg::Inputs();
+    if (msg->buttons.size() < 15 || msg->axes.size() < 4) {
+        inputs_.command = 1;  // Passive on an incompatible Joy message.
         publisher_->publish(inputs_);
         return;
     }
-    if (msg->buttons[1] && msg->buttons[4]) {
-        inputs_.command = 1;  // LB + B
-    } else if (msg->buttons[0] && msg->buttons[4]) {
-        inputs_.command = 2;  // LB + A
-    } else if (msg->buttons[2] && msg->buttons[4]) {
-        inputs_.command = 3;  // LB + X
-    } else if (msg->buttons[3] && msg->buttons[4]) {
-        inputs_.command = 4;  // LB + Y
-    } else if (msg->axes[2] != 1 && msg->buttons[1]) {
-        inputs_.command = 5;  // LT + B
-    } else if (msg->axes[2] != 1 && msg->buttons[0]) {
-        inputs_.command = 6;  // LT + A
-    } else if (msg->axes[2] != 1 && msg->buttons[2]) {
-        inputs_.command = 7;  // LT + X
-    } else if (msg->axes[2] != 1 && msg->buttons[3]) {
-        inputs_.command = 8;  // LT + Y
-    } else if (msg->buttons[7]) {
-        inputs_.command = 9;  // START
-    } else {
-        inputs_.command = 0;
-        inputs_.lx = -msg->axes[0];
-        inputs_.ly = msg->axes[1];
-        inputs_.rx = -msg->axes[3];
-        inputs_.ry = msg->axes[4];
+    inputs_.lx = msg->axes[0];
+    inputs_.ly = msg->axes[1];
+    inputs_.rx = msg->axes[2];
+    inputs_.ry = msg->axes[3];
+    if (msg->buttons[10]) {
+        inputs_.command = 1;  // RB: passive
+    } else if (msg->buttons[9]) {
+        if (msg->buttons[1])
+            inputs_.command = 3;  // LB + B: get down
+        else if (msg->buttons[2])
+            inputs_.command = 2;  // LB + X: get up
+        else if (msg->buttons[0])
+            inputs_.command = 4;  // LB + A: free stand
+        else if (msg->buttons[3])
+            inputs_.command = 5;  // LB + Y: RL0
+        else if (msg->buttons[11])
+            inputs_.command = 6;  // LB + D-pad up: RL1
+        else if (msg->buttons[13])
+            inputs_.command = 7;  // LB + D-pad left: RL2
+        else if (msg->buttons[12])
+            inputs_.command = 8;  // LB + D-pad down: RL3
+        else if (msg->buttons[14])
+            inputs_.command = 9;  // LB + D-pad right: RL4
     }
     publisher_->publish(inputs_);
 }

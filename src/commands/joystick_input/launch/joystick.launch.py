@@ -6,10 +6,12 @@ def generate_launch_description():
     return LaunchDescription([
         Node(
             package='joy',
-            executable='joy_node',
-            name='joynode',
+            executable='game_controller_node',
+            name='game_controller_node',
+            output='screen',
             parameters=[{
-                'dev': '/dev/input/js0'
+                'deadzone': 0.1,
+                'autorepeat_rate': 0.0
             }]
         ),
         Node(
