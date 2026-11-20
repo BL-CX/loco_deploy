@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 project(legged_controller)
+
+if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif ()
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 find_package(ament_cmake REQUIRED)
 find_package(Threads REQUIRED)
 find_package(TBB REQUIRED COMPONENTS tbb)

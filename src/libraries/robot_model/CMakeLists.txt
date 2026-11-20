@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 project(robot_model VERSION 0.1.0 LANGUAGES CXX)
 
+if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif ()
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 find_package(ament_cmake REQUIRED)
 find_package(legged_parameters REQUIRED)
 find_package(Eigen3 REQUIRED)
