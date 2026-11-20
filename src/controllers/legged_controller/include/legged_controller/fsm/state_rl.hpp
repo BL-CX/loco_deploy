@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <memory>
 #include <thread>
+#include <vector>
 
 #include <policy_runtime/policy_runtime.hpp>
 #include <tbb/concurrent_queue.h>
@@ -29,18 +30,17 @@ public:
     State checkChange() const override;
 
 private:
-    void sendInput(size_t episode);
+    void sendInput();
     void runPolicy();
 
     std::unique_ptr<policy_runtime::PolicyRuntime> runtime_;
     policy_runtime::PolicyInput policy_input_;    // Control-thread snapshot.
-    policy_runtime::PolicyOutput policy_output_;  // Control-thread receive buffer.
-    const double policy_period_;
+    std::vector<float> last_actions_;  // Last applied clipped actions, in policy order.
+    const policy_runtime::Parameters policy_;
     tbb::concurrent_bounded_queue<policy_runtime::PolicyInput> input_queue_;
-    tbb::concurrent_bounded_queue<policy_runtime::PolicyOutput> output_queue_;
-    size_t episode_ = 0;
-    bool inference_failed_ = false;
-    std::atomic<bool> stopping_{false};
+    tbb::concurrent_bounded_queue<std::vector<float>> output_queue_;
+    size_t num_of_dofs_ = 0;
+    std::atomic<bool> stopping_{true};
     std::thread worker_;
 };
 }  // namespace legged_controller
