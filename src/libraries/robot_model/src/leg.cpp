@@ -322,16 +322,16 @@ QuadrupedLeg::QuadrupedLeg(int legID, float abadLinkLength, float hipLinkLength,
                            float kneeLinkLength, Vec3 pHip2B, Vec3 mass,
                            float ix1, float iy2, float iy3, float pc1y,
                            float pc2z, float pc3z)
-    : _abadLinkLength(abadLinkLength),
+    : _pc1y(pc1y),
+      _pc2z(pc2z),
+      _pc3z(pc3z),
+      _abadLinkLength(abadLinkLength),
       _hipLinkLength(hipLinkLength),
       _kneeLinkLength(kneeLinkLength),
-      _pHip2B(pHip2B),
       _ix1(ix1),
       _iy2(iy2),
       _iy3(iy3),
-      _pc1y(pc1y),
-      _pc2z(pc2z),
-      _pc3z(pc3z) {
+      _pHip2B(pHip2B) {
     if (legID == 0 || legID == 2)
         _sideSign = -1;
     else if (legID == 1 || legID == 3)
