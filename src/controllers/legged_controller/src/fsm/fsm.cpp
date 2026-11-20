@@ -5,34 +5,28 @@
 #include "legged_controller/fsm/fsm.hpp"
 
 namespace legged_controller {
-FSMStateList::FSMStateList(const robot_model::QuadrupedRobot &model,
-                           const legged_parameters::Params &params, const policy_parameters::Params &policies,
-                           const RobotState &state, const UserInput &input,
-                           RobotCommand &command, const State &previous_state)
-    : passive(model, params, state, input, command, previous_state),
-      getup(model, params, state, input, command, previous_state),
-      getdown(model, params, state, input, command, previous_state),
-      freestand(model, params, state, input, command, previous_state),
-      rl0(State::RL0, model, params, policies.names_map.at("policy0"), state, input, command,
-          previous_state),
-      rl1(State::RL1, model, params, policies.names_map.at("policy1"), state, input, command,
-          previous_state),
-      rl2(State::RL2, model, params, policies.names_map.at("policy2"), state, input, command,
-          previous_state),
-      rl3(State::RL3, model, params, policies.names_map.at("policy3"), state, input, command,
-          previous_state),
-      rl4(State::RL4, model, params, policies.names_map.at("policy4"), state, input, command,
-          previous_state) {}
-
-FSM::FSM(const legged_parameters::Params &params, const policy_parameters::Params &policies,
+FSM::FSM(const legged_parameters::Params &params,
+         const policy_parameters::Params &policies,
          const RobotState &state, const UserInput &input, RobotCommand &command)
     : params_(params),
       policies_(policies),
       robot_model_(params_),
       user_input_(input),
       robot_command_(command),
-      state_list_(robot_model_, params_, policies_, state, input, command,
-                  previous_state_) {
+      state_passive_(robot_model_, params_, state, input, command, previous_state_),
+      state_getup_(robot_model_, params_, state, input, command, previous_state_),
+      state_getdown_(robot_model_, params_, state, input, command, previous_state_),
+      state_freestand_(robot_model_, params_, state, input, command, previous_state_),
+      state_rl0_(State::RL0, robot_model_, params_, policies_.names_map.at("policy0"),
+                  state, input, command, previous_state_),
+      state_rl1_(State::RL1, robot_model_, params_, policies_.names_map.at("policy1"),
+                  state, input, command, previous_state_),
+      state_rl2_(State::RL2, robot_model_, params_, policies_.names_map.at("policy2"),
+                  state, input, command, previous_state_),
+      state_rl3_(State::RL3, robot_model_, params_, policies_.names_map.at("policy3"),
+                  state, input, command, previous_state_),
+      state_rl4_(State::RL4, robot_model_, params_, policies_.names_map.at("policy4"),
+                  state, input, command, previous_state_) {
     Reset();
 }
 
@@ -45,7 +39,7 @@ void FSM::Reset() {
         current_state_->exit();
     }
     robot_command_ = {};
-    current_state_ = &state_list_.passive;
+    current_state_ = &state_passive_;
     previous_state_ = State::Passive;
     current_state_->enter();
     next_state_ = current_state_;
@@ -55,7 +49,7 @@ void FSM::Reset() {
 void FSM::Run() {
     // Passive overrides a pending transition before the current state runs.
     if (user_input_.command == UserCommand::PASSIVE) {
-        next_state_ = &state_list_.passive;
+        next_state_ = &state_passive_;
         mode_ = current_state_ == next_state_ ? Mode::NORMAL : Mode::CHANGE;
     }
 
@@ -77,14 +71,14 @@ void FSM::Run() {
         // Only Passive transitions take effect on entry; other requests wait
         // for the next cycle.
         if (current_state_->checkChange() == State::Passive &&
-            current_state_ != &state_list_.passive) {
-            next_state_ = &state_list_.passive;
+            current_state_ != &state_passive_) {
+            next_state_ = &state_passive_;
             mode_ = Mode::CHANGE;
         }
     }
 
     // RL faults and GetDown completion emit Passive damping in the same cycle.
-    if (mode_ == Mode::CHANGE && next_state_ == &state_list_.passive) {
+    if (mode_ == Mode::CHANGE && next_state_ == &state_passive_) {
         previous_state_ = current_state_->state_id;
         current_state_->exit();
         current_state_ = next_state_;
@@ -97,23 +91,23 @@ void FSM::Run() {
 FSMState *FSM::getNextState(State state_id) {
     switch (state_id) {
         case State::Passive:
-            return &state_list_.passive;
+            return &state_passive_;
         case State::GetUp:
-            return &state_list_.getup;
+            return &state_getup_;
         case State::GetDown:
-            return &state_list_.getdown;
+            return &state_getdown_;
         case State::FreeStand:
-            return &state_list_.freestand;
+            return &state_freestand_;
         case State::RL0:
-            return &state_list_.rl0;
+            return &state_rl0_;
         case State::RL1:
-            return &state_list_.rl1;
+            return &state_rl1_;
         case State::RL2:
-            return &state_list_.rl2;
+            return &state_rl2_;
         case State::RL3:
-            return &state_list_.rl3;
+            return &state_rl3_;
         case State::RL4:
-            return &state_list_.rl4;
+            return &state_rl4_;
         default:
             return current_state_;
     }

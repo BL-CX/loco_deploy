@@ -13,26 +13,10 @@
 #include "legged_controller/fsm/state_rl.hpp"
 
 namespace legged_controller {
-struct FSMStateList {
-    FSMStateList(const robot_model::QuadrupedRobot &model,
-                 const legged_parameters::Params &params, const policy_parameters::Params &policies,
-                 const RobotState &state, const UserInput &input,
-                 RobotCommand &command, const State &previous_state);
-
-    StatePassive passive;
-    StateGetUp getup;
-    StateGetDown getdown;
-    StateFreeStand freestand;
-    StateRL rl0;
-    StateRL rl1;
-    StateRL rl2;
-    StateRL rl3;
-    StateRL rl4;
-};
-
 class FSM {
 public:
-    FSM(const legged_parameters::Params &params, const policy_parameters::Params &policies,
+    FSM(const legged_parameters::Params &params,
+        const policy_parameters::Params &policies,
         const RobotState &state, const UserInput &input, RobotCommand &command);
     ~FSM();
     FSM(const FSM &) = delete;
@@ -53,7 +37,15 @@ private:
     const UserInput &user_input_;
     RobotCommand &robot_command_;
     State previous_state_ = State::Passive;
-    FSMStateList state_list_;
+    StatePassive state_passive_;
+    StateGetUp state_getup_;
+    StateGetDown state_getdown_;
+    StateFreeStand state_freestand_;
+    StateRL state_rl0_;
+    StateRL state_rl1_;
+    StateRL state_rl2_;
+    StateRL state_rl3_;
+    StateRL state_rl4_;
     FSMState *current_state_ = nullptr;
     FSMState *next_state_ = nullptr;
     Mode mode_ = Mode::NORMAL;
