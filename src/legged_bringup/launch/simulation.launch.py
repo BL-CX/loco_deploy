@@ -34,9 +34,14 @@ def launch_setup(context, policy_file):
             ],
             output="screen",
         ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(PathJoinSubstitution([
+                FindPackageShare("joystick_input"), "launch", "joystick.launch.py",
+            ])),
+            condition=IfCondition(LaunchConfiguration("joystick")),
+        ),
         Node(
             package="keyboard_input", executable="keyboard_input",
-            prefix="gnome-terminal --wait --",
             condition=IfCondition(LaunchConfiguration("keyboard")), output="screen",
         ),
     ]
@@ -57,6 +62,7 @@ def generate_launch_description():
             description, "xacro", "mujoco.xacro",
         ]), description="Robot MuJoCo Xacro."),
         DeclareLaunchArgument("headless", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("joystick", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("keyboard", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("active_controllers", default_value=(
             "joint_state_broadcaster imu_sensor_broadcaster legged_controller")),

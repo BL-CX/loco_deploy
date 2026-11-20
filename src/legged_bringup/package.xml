@@ -15,6 +15,7 @@
   <exec_depend>mei_description</exec_depend>
   <exec_depend>legged_controller</exec_depend>
   <exec_depend>keyboard_input</exec_depend>
+  <exec_depend>joystick_input</exec_depend>
   <exec_depend>mujoco_interface</exec_depend>
   <exec_depend>mujoco_ros2_control</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
