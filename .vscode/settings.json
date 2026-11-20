@@ -1,0 +1,4 @@
+{
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "editor.inlayHints.enabled": "off"      //Disable Inlay Hints
+}
