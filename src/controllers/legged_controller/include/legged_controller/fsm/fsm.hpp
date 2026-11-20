@@ -13,13 +13,9 @@
 #include "legged_controller/fsm/state_rl.hpp"
 
 namespace legged_controller {
-struct Policies {
-    policy_parameters::Params policy0, policy1, policy2, policy3, policy4;
-};
-
 struct FSMStateList {
     FSMStateList(const robot_model::QuadrupedRobot &model,
-                 const legged_parameters::Params &params, const Policies &policies,
+                 const legged_parameters::Params &params, const policy_parameters::Params &policies,
                  const RobotState &state, const UserInput &input,
                  RobotCommand &command, const State &previous_state);
 
@@ -36,7 +32,7 @@ struct FSMStateList {
 
 class FSM {
 public:
-    FSM(const legged_parameters::Params &params, const Policies &policies,
+    FSM(const legged_parameters::Params &params, const policy_parameters::Params &policies,
         const RobotState &state, const UserInput &input, RobotCommand &command);
     ~FSM();
     FSM(const FSM &) = delete;
@@ -52,7 +48,7 @@ private:
 
     // States are destroyed before the parameters and model they reference.
     const legged_parameters::Params params_;
-    const Policies policies_;
+    const policy_parameters::Params policies_;
     robot_model::QuadrupedRobot robot_model_;
     const UserInput &user_input_;
     RobotCommand &robot_command_;

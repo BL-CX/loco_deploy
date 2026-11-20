@@ -11,7 +11,8 @@
 #include <stdexcept>
 
 namespace policy_runtime {
-PolicyRuntime::PolicyRuntime(const policy_parameters::Params& params, size_t num_of_dofs)
+PolicyRuntime::PolicyRuntime(const Parameters& params,
+                             size_t num_of_dofs)
     : params_(params), num_of_dofs_(num_of_dofs) {
     if (num_of_dofs_ == 0 || params_.observations.empty() ||
         params_.rl_joint_mapping.size() != num_of_dofs_ ||

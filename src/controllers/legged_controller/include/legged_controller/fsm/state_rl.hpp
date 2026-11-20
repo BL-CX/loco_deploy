@@ -17,7 +17,8 @@ namespace legged_controller {
 class StateRL final : public FSMState {
 public:
     StateRL(State id, const robot_model::QuadrupedRobot& model,
-            const legged_parameters::Params& params, const policy_parameters::Params& policy,
+            const legged_parameters::Params& params,
+            const policy_runtime::Parameters& policy,
             const RobotState& state, const UserInput& input,
             RobotCommand& command, const State& previous_state);
     ~StateRL() override;

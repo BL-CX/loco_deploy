@@ -92,18 +92,8 @@ void LeggedController::configure_robot() {
         interfaces.reserve(12);
     }
     imu_states_.reserve(imu_names_.size());
-    const Policies policies{
-        policy_parameters::ParamListener(get_node(), "policies.policy0")
-            .get_params(),
-        policy_parameters::ParamListener(get_node(), "policies.policy1")
-            .get_params(),
-        policy_parameters::ParamListener(get_node(), "policies.policy2")
-            .get_params(),
-        policy_parameters::ParamListener(get_node(), "policies.policy3")
-            .get_params(),
-        policy_parameters::ParamListener(get_node(), "policies.policy4")
-            .get_params(),
-    };
+    const auto policies =
+        policy_parameters::ParamListener(get_node(), "policies").get_params();
     fsm_ = std::make_unique<FSM>(params_, policies, robot_state_, user_input_,
                                  robot_command_);
 }

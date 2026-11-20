@@ -6,25 +6,25 @@
 
 namespace legged_controller {
 FSMStateList::FSMStateList(const robot_model::QuadrupedRobot &model,
-                           const legged_parameters::Params &params, const Policies &policies,
+                           const legged_parameters::Params &params, const policy_parameters::Params &policies,
                            const RobotState &state, const UserInput &input,
                            RobotCommand &command, const State &previous_state)
     : passive(model, params, state, input, command, previous_state),
       getup(model, params, state, input, command, previous_state),
       getdown(model, params, state, input, command, previous_state),
       freestand(model, params, state, input, command, previous_state),
-      rl0(State::RL0, model, params, policies.policy0, state, input, command,
+      rl0(State::RL0, model, params, policies.names_map.at("policy0"), state, input, command,
           previous_state),
-      rl1(State::RL1, model, params, policies.policy1, state, input, command,
+      rl1(State::RL1, model, params, policies.names_map.at("policy1"), state, input, command,
           previous_state),
-      rl2(State::RL2, model, params, policies.policy2, state, input, command,
+      rl2(State::RL2, model, params, policies.names_map.at("policy2"), state, input, command,
           previous_state),
-      rl3(State::RL3, model, params, policies.policy3, state, input, command,
+      rl3(State::RL3, model, params, policies.names_map.at("policy3"), state, input, command,
           previous_state),
-      rl4(State::RL4, model, params, policies.policy4, state, input, command,
+      rl4(State::RL4, model, params, policies.names_map.at("policy4"), state, input, command,
           previous_state) {}
 
-FSM::FSM(const legged_parameters::Params &params, const Policies &policies,
+FSM::FSM(const legged_parameters::Params &params, const policy_parameters::Params &policies,
          const RobotState &state, const UserInput &input, RobotCommand &command)
     : params_(params),
       policies_(policies),

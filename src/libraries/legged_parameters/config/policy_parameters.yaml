@@ -1,141 +1,148 @@
 policy_parameters:
-  model_path:
-    type: string
-    description: Absolute model path; an empty string disables this policy.
-    read_only: true
-  policy_period:
-    type: double
-    description: Policy inference interval in seconds.
-    read_only: true
-    default_value: 0.02
-    validation:
-      gt<>:
-      - 0.0
-  observations:
+  names:
     type: string_array
-    description: Observation terms in model input order.
+    description: Policy names corresponding to RL0 through RL4.
     read_only: true
-    default_value: []
-    validation:
-      unique<>: null
-      subset_of<>:
-      - - ang_vel
-        - gravity_vec
-        - commands
-        - phase
-        - dof_pos
-        - dof_vel
-        - actions
-  observations_history:
-    type: int_array
-    description: Frame ages in model input order; 0 selects the current frame, and an empty list uses only the current frame.
-    read_only: true
-    default_value: []
-    validation:
-      lower_element_bounds<>: 0
-  observations_history_priority:
-    type: string
-    description: History layout grouped by complete frames (time) or observation terms (term).
-    read_only: true
-    default_value: time
-    validation:
-      one_of<>:
-      - - time
-        - term
-  rl_joint_mapping:
-    type: int_array
-    description: Policy index to controller joint index; required when RL is enabled.
-    read_only: true
-    default_value: []
-    validation:
-      unique<>: null
-      lower_element_bounds<>: 0
-      upper_element_bounds<>: 11
-  default_dof_pos:
-    type: double_array
-    description: Default joint positions in radians and policy order; required when RL is enabled.
-    read_only: true
-    default_value: []
-  rl_kp:
-    type: double_array
-    description: Policy position gains in policy order; required when RL is enabled.
-    read_only: true
-    default_value: []
-  rl_kd:
-    type: double_array
-    description: Policy velocity gains in policy order; required when RL is enabled.
-    read_only: true
-    default_value: []
-  action_scale:
-    type: double_array
-    description: Action scales in policy order; required when RL is enabled.
-    read_only: true
-    default_value: []
-  clip_actions_lower:
-    type: double_array
-    description: Optional lower action bounds.
-    read_only: true
-    default_value: []
-  clip_actions_upper:
-    type: double_array
-    description: Optional upper action bounds.
-    read_only: true
-    default_value: []
-  clip_obs:
-    type: double
-    description: Symmetric observation clipping limit after scaling.
-    read_only: true
-    default_value: 100.0
-    validation:
-      gt<>:
-      - 0.0
-  ang_vel_scale:
-    type: double
-    description: Scale applied to body angular velocity observations.
-    read_only: true
-    default_value: 1.0
-    validation:
-      gt_eq<>:
-      - 0.0
-  dof_pos_scale:
-    type: double
-    description: Scale applied to joint position offsets from the default pose.
-    read_only: true
-    default_value: 1.0
-    validation:
-      gt_eq<>:
-      - 0.0
-  dof_vel_scale:
-    type: double
-    description: Scale applied to joint velocity observations.
-    read_only: true
-    default_value: 1.0
-    validation:
-      gt_eq<>:
-      - 0.0
-  commands_rate_max:
-    type: double
-    description: Maximum change per inference step for each unscaled velocity command.
-    read_only: true
-    default_value: 0.1
-    validation:
-      gt_eq<>:
-      - 0.0
-  phase_period:
-    type: double
-    description: Gait phase period in seconds.
-    read_only: true
-    default_value: 0.6
-    validation:
-      gt<>:
-      - 0.0
-  commands_scale:
-    type: double_array
-    description: Scales for forward velocity, lateral velocity, and yaw-rate commands.
-    read_only: true
-    default_value:
-    - 1.0
-    - 1.0
-    - 1.0
-    validation:
-      fixed_size<>: 3
+    default_value: [policy0, policy1, policy2, policy3, policy4]
+  __map_names:
+    model_path:
+      type: string
+      description: Absolute model path; an empty string disables this policy.
+      read_only: true
+      default_value: ""
+    policy_period:
+      type: double
+      description: Policy inference interval in seconds.
+      read_only: true
+      default_value: 0.02
+      validation:
+        gt<>:
+        - 0.0
+    observations:
+      type: string_array
+      description: Observation terms in model input order.
+      read_only: true
+      default_value: []
+      validation:
+        unique<>: null
+        subset_of<>:
+        - - ang_vel
+          - gravity_vec
+          - commands
+          - phase
+          - dof_pos
+          - dof_vel
+          - actions
+    observations_history:
+      type: int_array
+      description: Frame ages in model input order; 0 selects the current frame, and an empty list uses only the current frame.
+      read_only: true
+      default_value: []
+      validation:
+        lower_element_bounds<>: 0
+    observations_history_priority:
+      type: string
+      description: History layout grouped by complete frames (time) or observation terms (term).
+      read_only: true
+      default_value: time
+      validation:
+        one_of<>:
+        - - time
+          - term
+    rl_joint_mapping:
+      type: int_array
+      description: Policy index to controller joint index; required when RL is enabled.
+      read_only: true
+      default_value: []
+      validation:
+        unique<>: null
+        lower_element_bounds<>: 0
+        upper_element_bounds<>: 11
+    default_dof_pos:
+      type: double_array
+      description: Default joint positions in radians and policy order; required when RL is enabled.
+      read_only: true
+      default_value: []
+    rl_kp:
+      type: double_array
+      description: Policy position gains in policy order; required when RL is enabled.
+      read_only: true
+      default_value: []
+    rl_kd:
+      type: double_array
+      description: Policy velocity gains in policy order; required when RL is enabled.
+      read_only: true
+      default_value: []
+    action_scale:
+      type: double_array
+      description: Action scales in policy order; required when RL is enabled.
+      read_only: true
+      default_value: []
+    clip_actions_lower:
+      type: double_array
+      description: Optional lower action bounds.
+      read_only: true
+      default_value: []
+    clip_actions_upper:
+      type: double_array
+      description: Optional upper action bounds.
+      read_only: true
+      default_value: []
+    clip_obs:
+      type: double
+      description: Symmetric observation clipping limit after scaling.
+      read_only: true
+      default_value: 100.0
+      validation:
+        gt<>:
+        - 0.0
+    ang_vel_scale:
+      type: double
+      description: Scale applied to body angular velocity observations.
+      read_only: true
+      default_value: 1.0
+      validation:
+        gt_eq<>:
+        - 0.0
+    dof_pos_scale:
+      type: double
+      description: Scale applied to joint position offsets from the default pose.
+      read_only: true
+      default_value: 1.0
+      validation:
+        gt_eq<>:
+        - 0.0
+    dof_vel_scale:
+      type: double
+      description: Scale applied to joint velocity observations.
+      read_only: true
+      default_value: 1.0
+      validation:
+        gt_eq<>:
+        - 0.0
+    commands_rate_max:
+      type: double
+      description: Maximum change per inference step for each unscaled velocity command.
+      read_only: true
+      default_value: 0.1
+      validation:
+        gt_eq<>:
+        - 0.0
+    phase_period:
+      type: double
+      description: Gait phase period in seconds.
+      read_only: true
+      default_value: 0.6
+      validation:
+        gt<>:
+        - 0.0
+    commands_scale:
+      type: double_array
+      description: Scales for forward velocity, lateral velocity, and yaw-rate commands.
+      read_only: true
+      default_value:
+      - 1.0
+      - 1.0
+      - 1.0
+      validation:
+        fixed_size<>: 3
