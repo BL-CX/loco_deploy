@@ -5,9 +5,7 @@
 
 #include "policy_runtime/observation_buffer.hpp"
 
-#include <algorithm>
 #include <numeric>
-#include <stdexcept>
 
 ObservationBuffer::ObservationBuffer() {}
 
@@ -19,16 +17,6 @@ ObservationBuffer::ObservationBuffer(int num_envs,
       obs_dims(obs_dims),
       priority(priority),
       history_length(history_length) {
-    if (num_envs <= 0 || history_length <= 0 || obs_dims.empty() ||
-        std::any_of(obs_dims.begin(), obs_dims.end(),
-                    [](int dim) { return dim <= 0; })) {
-        throw std::invalid_argument(
-            "Observation buffer dimensions must be positive");
-    }
-    if (priority != "time" && priority != "term") {
-        throw std::invalid_argument(
-            "Observation priority must be time or term");
-    }
     num_obs = std::accumulate(obs_dims.begin(), obs_dims.end(), 0);
     num_obs_total = num_obs;
 
