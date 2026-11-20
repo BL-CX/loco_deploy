@@ -5,8 +5,7 @@
 #include "legged_controller/fsm/state_rl.hpp"
 
 #include <chrono>
-#include <rclcpp/logger.hpp>
-#include <rclcpp/logging.hpp>
+#include <exception>
 
 namespace legged_controller {
 StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,

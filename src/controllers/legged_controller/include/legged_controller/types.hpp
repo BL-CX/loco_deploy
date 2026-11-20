@@ -5,7 +5,6 @@
 #pragma once
 #include <Eigen/Geometry>
 #include <robot_model/types.hpp>
-#include <string>
 #include <vector>
 
 namespace legged_controller {

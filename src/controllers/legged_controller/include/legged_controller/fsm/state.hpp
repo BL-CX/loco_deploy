@@ -3,7 +3,6 @@
  */
 
 #pragma once
-#include <legged_parameters/legged_parameters.hpp>
 #include <robot_model/model.hpp>
 
 #include "legged_controller/types.hpp"

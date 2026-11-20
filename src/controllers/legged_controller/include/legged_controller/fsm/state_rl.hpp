@@ -4,12 +4,13 @@
 
 #pragma once
 
-#include <tbb/concurrent_queue.h>
-
 #include <atomic>
+#include <cstddef>
 #include <memory>
-#include <policy_runtime/policy_runtime.hpp>
 #include <thread>
+
+#include <policy_runtime/policy_runtime.hpp>
+#include <tbb/concurrent_queue.h>
 
 #include "legged_controller/fsm/state.hpp"
 

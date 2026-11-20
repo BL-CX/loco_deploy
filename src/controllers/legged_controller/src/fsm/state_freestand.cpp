@@ -4,7 +4,6 @@
 
 #include "legged_controller/fsm/state_freestand.hpp"
 
-#include <Eigen/Geometry>
 #include <algorithm>
 
 namespace legged_controller {

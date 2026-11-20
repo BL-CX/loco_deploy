@@ -4,8 +4,6 @@
 
 #pragma once
 
-#include <legged_parameters/policy_parameters.hpp>
-
 #include "legged_controller/fsm/state_freestand.hpp"
 #include "legged_controller/fsm/state_getdown.hpp"
 #include "legged_controller/fsm/state_getup.hpp"

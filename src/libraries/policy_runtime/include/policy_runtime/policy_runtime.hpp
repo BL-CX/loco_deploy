@@ -5,9 +5,9 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <legged_parameters/policy_parameters.hpp>
 #include <memory>
-#include <string>
 #include <vector>
 
 #include "policy_runtime/inference_runtime.hpp"
