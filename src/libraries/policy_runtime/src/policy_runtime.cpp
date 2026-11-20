@@ -104,7 +104,11 @@ const std::vector<float>& PolicyRuntime::ComputeObservation(
 std::vector<float> PolicyRuntime::Compute(const PolicyInput& input) {
     auto model_input = ComputeObservation(input);
     if (!params_.observations_history.empty()) {
-        history_obs_buf_.insert(model_input);
+        if (input.step_count == 1) {
+            history_obs_buf_.reset({0}, model_input);
+        } else {
+            history_obs_buf_.insert(model_input);
+        }
         model_input =
             history_obs_buf_.get_obs_vec(params_.observations_history);
     }
