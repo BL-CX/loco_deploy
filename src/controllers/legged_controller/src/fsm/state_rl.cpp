@@ -24,10 +24,12 @@ StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,
     policy_input_.dq.resize(num_of_dofs_);
     if (policy.model_path.empty()) return;
     runtime_ = std::make_unique<policy_runtime::PolicyRuntime>(policy, num_of_dofs_);
+    worker_ = std::thread(&StateRL::runPolicy, this);
 }
 
 StateRL::~StateRL() {
-    exit();
+    worker_state_ = WorkerState::Stopping;
+    if (worker_.joinable()) worker_.join();
 }
 
 void StateRL::enter() {
@@ -36,17 +38,16 @@ void StateRL::enter() {
     last_actions_.assign(num_of_dofs_, 0.0f);
     policy_input_.commands.fill(0.0f);
     sendInput();
-    stopping_ = false;
-    worker_ = std::thread(&StateRL::runPolicy, this);
+    step_count_ = 0;
+    worker_state_ = WorkerState::Running;
 }
 
 void StateRL::exit() {
-    stopping_ = true;
-    if (worker_.joinable()) worker_.join();
+    worker_state_ = WorkerState::Idle;
 }
 
 void StateRL::run() {
-    if (output_queue_.try_pop(last_actions_)) {
+    if (output_queue_.try_pop(last_actions_) && step_count_ > 10) {
         robot_command_.motor_command.dq.setZero();
         robot_command_.motor_command.tau.setZero();
         for (size_t i = 0; i < num_of_dofs_; ++i) {
@@ -82,29 +83,29 @@ void StateRL::sendInput() {
 void StateRL::runPolicy() {
     const std::chrono::duration<double> period(policy_.policy_period);
     policy_runtime::PolicyInput input;
-    size_t step_count = 0;
-    try {
-        while (!stopping_) {
-            const auto next_step = std::chrono::steady_clock::now() + period;
-            input_queue_.try_pop(input);  // Keep the last snapshot if empty.
-            input.step_count = ++step_count;
-            auto output = runtime_->Compute(input);
-
-            for (size_t i = 0; i < num_of_dofs_; ++i) {
-                output[i] = std::clamp<double>(output[i], policy_.clip_actions_lower[i], policy_.clip_actions_upper[i]);
+    while (worker_state_ != WorkerState::Stopping) {
+        const auto next_step = std::chrono::steady_clock::now() + period;
+        if (worker_state_ == WorkerState::Running) {
+            try {
+                input_queue_.try_pop(input);  // Keep the last snapshot if empty.
+                input.step_count = ++step_count_;
+                auto output = runtime_->Compute(input);
+                for (size_t i = 0; i < num_of_dofs_; ++i) {
+                    output[i] = std::clamp<double>(output[i], policy_.clip_actions_lower[i], policy_.clip_actions_upper[i]);
+                }
+                std::vector<float> old;
+                output_queue_.try_pop(old);
+                output_queue_.try_push(output);
+            } catch (const std::exception &) {
+                worker_state_ = WorkerState::Failed;
             }
-            std::vector<float> old;
-            output_queue_.try_pop(old);
-            output_queue_.try_push(output);
-            std::this_thread::sleep_until(next_step);
         }
-    } catch (const std::exception &) {
-        stopping_ = true;
+        std::this_thread::sleep_until(next_step);
     }
 }
 
 State StateRL::checkChange() const {
-    if (!runtime_ || stopping_) {
+    if (!runtime_ || worker_state_ == WorkerState::Failed) {
         return State::Passive;
     }
     switch (user_input_.command) {

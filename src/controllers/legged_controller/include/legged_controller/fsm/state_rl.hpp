@@ -30,6 +30,7 @@ public:
     State checkChange() const override;
 
 private:
+    enum class WorkerState { Idle, Running, Failed, Stopping };
     void sendInput();
     void runPolicy();
 
@@ -40,7 +41,8 @@ private:
     tbb::concurrent_bounded_queue<policy_runtime::PolicyInput> input_queue_;
     tbb::concurrent_bounded_queue<std::vector<float>> output_queue_;
     size_t num_of_dofs_ = 0;
-    std::atomic<bool> stopping_{true};
+    std::atomic<size_t> step_count_{0};
+    std::atomic<WorkerState> worker_state_{WorkerState::Idle};
     std::thread worker_;
 };
 }  // namespace legged_controller
