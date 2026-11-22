@@ -5,7 +5,7 @@
 #pragma once
 #include <robot_model/model.hpp>
 
-#include "legged_controller/types.hpp"
+#include "legged_controller/fsm/types.hpp"
 
 namespace legged_controller {
 // Shared data is bound once at construction; state hooks take no arguments.

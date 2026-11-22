@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-#include "legged_controller/types.hpp"
+#include "legged_controller/fsm/fsm.hpp"
 
 namespace legged_controller {
 class FSM;

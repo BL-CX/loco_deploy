@@ -9,8 +9,6 @@
 #include <controller_interface/helpers.hpp>
 #include <pluginlib/class_list_macros.hpp>
 
-#include "legged_controller/fsm/fsm.hpp"
-
 namespace legged_controller {
 namespace {
 constexpr std::array<const char *, 5> command_types{"position", "velocity",
