@@ -89,13 +89,12 @@ policy_parameters:
       read_only: true
       default_value: []
     clip_obs:
-      type: double
-      description: Symmetric observation clipping limit after scaling.
+      type: double_array
+      description: Symmetric observation limits after scaling; a legacy scalar or single-element array applies to all dimensions, otherwise use one value per single-frame dimension. Empty disables clipping.
       read_only: true
-      default_value: 100.0
+      default_value: [100.0]
       validation:
-        gt<>:
-        - 0.0
+        lower_element_bounds<>: 0.0
     ang_vel_scale:
       type: double
       description: Scale applied to body angular velocity observations.

@@ -94,8 +94,11 @@ const std::vector<float>& PolicyRuntime::ComputeObservation(
     obs_.clear();
     for (const auto& obs_vec : obs_list) {
         for (double value : obs_vec) {
-            obs_.push_back(
-                std::clamp(value, -params_.clip_obs, params_.clip_obs));
+            if (!params_.clip_obs.empty()) {
+                const double limit = params_.clip_obs[params_.clip_obs.size() == 1 ? 0 : obs_.size()];
+                value = std::clamp(value, -limit, limit);
+            }
+            obs_.push_back(value);
         }
     }
     return obs_;
