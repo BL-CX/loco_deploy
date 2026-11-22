@@ -7,38 +7,36 @@
 namespace legged_controller {
 FSM::FSM(const legged_parameters::Params &params,
          const policy_parameters::Params &policies,
-         const RobotState &state, const UserInput &input, RobotCommand &command)
+         const LowlevelState *lowState, LowlevelCmd *lowCmd, const UserInput &input)
     : params_(params),
       policies_(policies),
       robot_model_(params_),
       user_input_(input),
-      robot_command_(command),
-      state_passive_(robot_model_, params_, state, input, command, previous_state_),
-      state_getup_(robot_model_, params_, state, input, command, previous_state_),
-      state_getdown_(robot_model_, params_, state, input, command, previous_state_),
-      state_freestand_(robot_model_, params_, state, input, command, previous_state_),
+      state_passive_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
+      state_getup_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
+      state_getdown_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
+      state_freestand_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
       state_rl0_(State::RL0, robot_model_, params_, policies_.names_map.at("policy0"),
-                  state, input, command, previous_state_),
+                 lowState, lowCmd, input, previous_state_),
       state_rl1_(State::RL1, robot_model_, params_, policies_.names_map.at("policy1"),
-                  state, input, command, previous_state_),
+                 lowState, lowCmd, input, previous_state_),
       state_rl2_(State::RL2, robot_model_, params_, policies_.names_map.at("policy2"),
-                  state, input, command, previous_state_),
+                 lowState, lowCmd, input, previous_state_),
       state_rl3_(State::RL3, robot_model_, params_, policies_.names_map.at("policy3"),
-                  state, input, command, previous_state_),
+                 lowState, lowCmd, input, previous_state_),
       state_rl4_(State::RL4, robot_model_, params_, policies_.names_map.at("policy4"),
-                  state, input, command, previous_state_) {
-    Reset();
+                 lowState, lowCmd, input, previous_state_) {
+    initialize();
 }
 
 FSM::~FSM() = default;
 
-State FSM::GetState() const { return current_state_->state_id; }
+State FSM::getState() const { return current_state_->state_id; }
 
-void FSM::Reset() {
+void FSM::initialize() {
     if (current_state_) {
         current_state_->exit();
     }
-    robot_command_ = {};
     current_state_ = &state_passive_;
     previous_state_ = State::Passive;
     current_state_->enter();
@@ -46,7 +44,7 @@ void FSM::Reset() {
     mode_ = Mode::NORMAL;
 }
 
-void FSM::Run() {
+void FSM::run() {
     // Passive overrides a pending transition before the current state runs.
     if (user_input_.command == UserCommand::PASSIVE) {
         next_state_ = &state_passive_;

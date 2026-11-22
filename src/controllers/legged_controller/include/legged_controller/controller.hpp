@@ -3,17 +3,11 @@
  */
 
 #pragma once
-#include <array>
-#include <atomic>
 #include <control_input_msgs/msg/inputs.hpp>
 #include <controller_interface/controller_interface.hpp>
 #include <functional>
 #include <legged_parameters/legged_parameters.hpp>
 #include <memory>
-#include <realtime_tools/realtime_buffer.hpp>
-#include <std_msgs/msg/string.hpp>
-#include <string>
-#include <vector>
 
 #include "legged_controller/fsm/fsm.hpp"
 
@@ -43,46 +37,19 @@ public:
                                              const rclcpp::Duration &) override;
 
 private:
-    // Controller-specific configuration and state/command conversion.
-    void configure_robot();
-    void receive_input(control_input_msgs::msg::Inputs::ConstSharedPtr message);
-    void zero_command();
-    RobotState read_state() const;
-    void write_command(const RobotCommand &command, const RobotState &state);
+    void sendRecv(const LowlevelCmd *cmd, LowlevelState *state);
+    void controlInputCallback(const control_input_msgs::msg::Inputs::ConstSharedPtr message);
 
-    // Controller-owned views of the interfaces loaned by ros2_control.
-    using CommandHandles = std::vector<
-        std::reference_wrapper<hardware_interface::LoanedCommandInterface>>;
-    using StateHandles = std::vector<
-        std::reference_wrapper<hardware_interface::LoanedStateInterface>>;
-    std::array<CommandHandles, 5> commands_;
-    std::array<StateHandles, 3> joint_states_;  // Position, velocity, and effort.
-    StateHandles imu_states_;                   // Quaternion (w, x, y, z), angular velocity (x, y, z),
-                                                // and linear acceleration (x, y, z).
-
-    // Declare parameters once and read a snapshot during configuration.
-    std::shared_ptr<legged_parameters::ParamListener> param_listener_;
+    // Parameter snapshot read during configuration.
     legged_parameters::Params params_;
 
-    // Deployment configuration.
-    std::vector<std::string> imu_names_;
-    bool effort_mode_ = false;
-
-    // These buffers must outlive the FSM states that reference them.
-    RobotState robot_state_;
+    // Shared packets and input must outlive the FSM that borrows them.
+    std::unique_ptr<LowlevelState> lowState_ = std::make_unique<LowlevelState>();
+    std::unique_ptr<LowlevelCmd> lowCmd_ = std::make_unique<LowlevelCmd>();
     UserInput user_input_;
-    RobotCommand robot_command_;
 
     // The FSM owns its model, states, and parameter snapshots.
     std::unique_ptr<FSM> fsm_;
-
-    // Non-RT input callback -> RT update.
-    realtime_tools::RealtimeBuffer<UserInput> input_buffer_;
-
-    // RT state label -> non-RT status publisher.
-    std::atomic<const char *> status_{"inactive"};
-    rclcpp::Subscription<control_input_msgs::msg::Inputs>::SharedPtr input_;
-    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr state_publisher_;
-    rclcpp::TimerBase::SharedPtr state_timer_;
+    rclcpp::Subscription<control_input_msgs::msg::Inputs>::SharedPtr user_input_sub_;
 };
 }  // namespace legged_controller

@@ -5,7 +5,7 @@
   <maintainer email="zyp@users.noreply.github.com">zyp</maintainer><license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>controller_interface</depend><depend>pluginlib</depend><depend>control_input_msgs</depend>
-  <depend>realtime_tools</depend><depend>robot_model</depend><depend>std_msgs</depend>
+  <depend>robot_model</depend>
   <depend>policy_runtime</depend>
   <depend>legged_parameters</depend>
   <depend>libtbb-dev</depend>

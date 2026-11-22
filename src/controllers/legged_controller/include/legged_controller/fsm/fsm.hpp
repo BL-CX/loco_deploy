@@ -15,13 +15,13 @@ class FSM {
 public:
     FSM(const legged_parameters::Params &params,
         const policy_parameters::Params &policies,
-        const RobotState &state, const UserInput &input, RobotCommand &command);
+        const LowlevelState *lowState, LowlevelCmd *lowCmd, const UserInput &input);
     ~FSM();
     FSM(const FSM &) = delete;
     FSM &operator=(const FSM &) = delete;
-    void Reset();
-    void Run();
-    State GetState() const;
+    void initialize();
+    void run();
+    State getState() const;
 
 private:
     enum class Mode { NORMAL,
@@ -33,7 +33,6 @@ private:
     const policy_parameters::Params policies_;
     robot_model::QuadrupedRobot robot_model_;
     const UserInput &user_input_;
-    RobotCommand &robot_command_;
     State previous_state_ = State::Passive;
     StatePassive state_passive_;
     StateGetUp state_getup_;

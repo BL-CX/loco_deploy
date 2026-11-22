@@ -40,7 +40,7 @@ enum class State {
     RL4
 };
 
-struct RobotState {
+struct LowlevelState {
     struct MotorState {
         Vec12 q = Vec12::Zero();
         Vec12 dq = Vec12::Zero();
@@ -52,14 +52,13 @@ struct RobotState {
         robot_model::Vec3 accelerometer = robot_model::Vec3::Zero();
     } imu;
 };
-struct RobotCommand {
+struct LowlevelCmd {
     struct MotorCommand {
         Vec12 q = Vec12::Zero();
         Vec12 dq = Vec12::Zero();
         Vec12 kp = Vec12::Zero();
         Vec12 kd = Vec12::Zero();
-        Vec12 tau =
-            Vec12::Zero();  // Feedforward torque; PD terms are applied separately.
+        Vec12 tau = Vec12::Zero();  // Feedforward torque; PD terms are applied separately.
     } motor_command;
 };
 struct UserInput {

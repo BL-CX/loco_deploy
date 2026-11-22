@@ -10,28 +10,28 @@ namespace legged_controller {
 using robot_model::FrameType;
 
 FSMState::FSMState(State id, const robot_model::QuadrupedRobot& model,
-                   const legged_parameters::Params& params, const RobotState& state,
-                   const UserInput& input, RobotCommand& command,
+                   const legged_parameters::Params& params, const LowlevelState* lowState, LowlevelCmd* lowCmd,
+                   const UserInput& input,
                    const State& previous_state)
     : state_id(id),
       robot_model_(model),
       params_(params),
-      robot_state_(state),
+      _lowState(lowState),
       user_input_(input),
-      robot_command_(command),
+      _lowCmd(lowCmd),
       previous_state_(previous_state) {}
 
-void FSMState::target(const Vec12& q, RobotCommand& command) const {
-    command.motor_command.q = q;
-    command.motor_command.dq.setZero();
-    command.motor_command.kp = JointVector(params_.fsm.fixed_kp);
-    command.motor_command.kd = JointVector(params_.fsm.fixed_kd);
-    command.motor_command.tau.setZero();
+void FSMState::target(const Vec12& q, LowlevelCmd* command) const {
+    command->motor_command.q = q;
+    command->motor_command.dq.setZero();
+    command->motor_command.kp = JointVector(params_.fsm.fixed_kp);
+    command->motor_command.kd = JointVector(params_.fsm.fixed_kd);
+    command->motor_command.tau.setZero();
 }
 
 bool FSMState::Interpolate(double& percent, const Vec12& start_pos,
                            const Vec12& target_pos, double duration_seconds,
-                           double dt, RobotCommand& command) const {
+                           double dt, LowlevelCmd* command) const {
     if (percent >= 1) {
         return false;
     }
@@ -44,7 +44,7 @@ bool FSMState::Interpolate(double& percent, const Vec12& start_pos,
 bool FSMState::PosInterpolate(double& percent, const Mat3x4& start_feetpos,
                               const Mat3x4& target_feetpos,
                               double duration_seconds, double dt,
-                              RobotCommand& command) const {
+                              LowlevelCmd* command) const {
     if (percent >= 1) {
         return false;
     }

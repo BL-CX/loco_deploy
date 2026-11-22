@@ -5,12 +5,12 @@
 #include "legged_controller/fsm/state_passive.hpp"
 
 namespace legged_controller {
-void StatePassive::run() {
-    robot_command_.motor_command.q = robot_state_.motor_state.q;
-    robot_command_.motor_command.dq.setZero();
-    robot_command_.motor_command.kp.setZero();
-    robot_command_.motor_command.kd.setConstant(params_.fsm.passive_kd);
-    robot_command_.motor_command.tau.setZero();
+void StatePassive::enter() {
+    _lowCmd->motor_command.q.setZero();
+    _lowCmd->motor_command.dq.setZero();
+    _lowCmd->motor_command.kp.setZero();
+    _lowCmd->motor_command.kd.setConstant(params_.fsm.passive_kd);
+    _lowCmd->motor_command.tau.setZero();
 }
 
 State StatePassive::checkChange() const {

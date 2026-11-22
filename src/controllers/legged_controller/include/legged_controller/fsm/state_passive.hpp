@@ -9,12 +9,13 @@ namespace legged_controller {
 class StatePassive final : public FSMState {
 public:
     StatePassive(const robot_model::QuadrupedRobot& model,
-                 const legged_parameters::Params& params, const RobotState& state,
-                 const UserInput& input, RobotCommand& command,
+                 const legged_parameters::Params& params, const LowlevelState* lowState, LowlevelCmd* lowCmd,
+                 const UserInput& input,
                  const State& previous_state)
-        : FSMState(State::Passive, model, params, state, input, command,
+        : FSMState(State::Passive, model, params, lowState, lowCmd, input,
                    previous_state) {}
-    void run() override;
+    void enter() override;
+    void run() override {}
     State checkChange() const override;
 };
 }  // namespace legged_controller

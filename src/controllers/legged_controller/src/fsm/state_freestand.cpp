@@ -9,7 +9,7 @@
 namespace legged_controller {
 void StateFreeStand::enter() {
     init_feet_pos_ = robot_model_.getFeet2BPositions(
-        robot_model::vec12ToVec34(robot_state_.motor_state.q),
+        robot_model::vec12ToVec34(_lowState->motor_state.q),
         robot_model::FrameType::BODY);
     prev_row_ = prev_pitch_ = prev_yaw_ = prev_height_ = 0;
 }
@@ -42,7 +42,7 @@ void StateFreeStand::run() {
             (init_feet_pos_.col(i) - Eigen::Vector3d(0, 0, prev_height_));
     }
     target(robot_model_.getQ(feet_pos, robot_model::FrameType::BODY),
-           robot_command_);
+           _lowCmd);
 }
 
 State StateFreeStand::checkChange() const {

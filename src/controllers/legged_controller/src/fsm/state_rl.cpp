@@ -13,9 +13,8 @@ namespace legged_controller {
 StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,
                  const legged_parameters::Params &params,
                  const policy_runtime::Parameters &policy,
-                 const RobotState &state, const UserInput &input,
-                 RobotCommand &command, const State &previous_state)
-    : FSMState(id, model, params, state, input, command, previous_state),
+                 const LowlevelState *lowState, LowlevelCmd *lowCmd, const UserInput &input, const State &previous_state)
+    : FSMState(id, model, params, lowState, lowCmd, input, previous_state),
       policy_(policy) {
     input_queue_.set_capacity(1);
     output_queue_.set_capacity(1);
@@ -48,14 +47,14 @@ void StateRL::exit() {
 
 void StateRL::run() {
     if (output_queue_.try_pop(last_actions_) && step_count_ > 10) {
-        robot_command_.motor_command.dq.setZero();
-        robot_command_.motor_command.tau.setZero();
+        _lowCmd->motor_command.dq.setZero();
+        _lowCmd->motor_command.tau.setZero();
         for (size_t i = 0; i < num_of_dofs_; ++i) {
             const size_t joint = policy_.rl_joint_mapping[i];
-            robot_command_.motor_command.q[joint] = policy_.default_dof_pos[i] +
-                                                    last_actions_[i] * policy_.action_scale[i];
-            robot_command_.motor_command.kp[joint] = policy_.rl_kp[i];
-            robot_command_.motor_command.kd[joint] = policy_.rl_kd[i];
+            _lowCmd->motor_command.q[joint] = policy_.default_dof_pos[i] +
+                                              last_actions_[i] * policy_.action_scale[i];
+            _lowCmd->motor_command.kp[joint] = policy_.rl_kp[i];
+            _lowCmd->motor_command.kd[joint] = policy_.rl_kd[i];
         }
     }
     sendInput();
@@ -63,13 +62,13 @@ void StateRL::run() {
 
 void StateRL::sendInput() {
     policy_input_.actions = last_actions_;
-    std::copy_n(robot_state_.motor_state.q.data(), num_of_dofs_, policy_input_.q.begin());
-    std::copy_n(robot_state_.motor_state.dq.data(), num_of_dofs_, policy_input_.dq.begin());
-    policy_input_.base_quat[0] = robot_state_.imu.quaternion.w();
-    policy_input_.base_quat[1] = robot_state_.imu.quaternion.x();
-    policy_input_.base_quat[2] = robot_state_.imu.quaternion.y();
-    policy_input_.base_quat[3] = robot_state_.imu.quaternion.z();
-    std::copy_n(robot_state_.imu.gyroscope.data(), 3, policy_input_.ang_vel.begin());
+    std::copy_n(_lowState->motor_state.q.data(), num_of_dofs_, policy_input_.q.begin());
+    std::copy_n(_lowState->motor_state.dq.data(), num_of_dofs_, policy_input_.dq.begin());
+    policy_input_.base_quat[0] = _lowState->imu.quaternion.w();
+    policy_input_.base_quat[1] = _lowState->imu.quaternion.x();
+    policy_input_.base_quat[2] = _lowState->imu.quaternion.y();
+    policy_input_.base_quat[3] = _lowState->imu.quaternion.z();
+    std::copy_n(_lowState->imu.gyroscope.data(), 3, policy_input_.ang_vel.begin());
     const std::array<double, 3> commands = {user_input_.ly, user_input_.lx, user_input_.rx};
     for (size_t i = 0; i < commands.size(); ++i) {
         policy_input_.commands[i] += std::clamp(

@@ -9,10 +9,10 @@ namespace legged_controller {
 class StateFreeStand final : public FSMState {
 public:
     StateFreeStand(const robot_model::QuadrupedRobot& model,
-                   const legged_parameters::Params& params, const RobotState& state,
-                   const UserInput& input, RobotCommand& command,
+                   const legged_parameters::Params& params, const LowlevelState* lowState, LowlevelCmd* lowCmd,
+                   const UserInput& input,
                    const State& previous_state)
-        : FSMState(State::FreeStand, model, params, state, input, command,
+        : FSMState(State::FreeStand, model, params, lowState, lowCmd, input,
                    previous_state) {}
     void enter() override;
     void run() override;
