@@ -46,6 +46,7 @@ void StateRL::exit() {
 }
 
 void StateRL::run() {
+    if (!runtime_) return;
     if (output_queue_.try_pop(last_actions_) && step_count_ > 10) {
         _lowCmd->motor_command.dq.setZero();
         _lowCmd->motor_command.tau.setZero();
