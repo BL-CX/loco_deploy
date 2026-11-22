@@ -3,7 +3,6 @@
  */
 
 #pragma once
-#include <control_input_msgs/msg/inputs.hpp>
 #include <controller_interface/controller_interface.hpp>
 #include <functional>
 #include <legged_parameters/legged_parameters.hpp>

@@ -47,8 +47,7 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
 }
 
 void LeggedController::controlInputCallback(const control_input_msgs::msg::Inputs::ConstSharedPtr message) {
-    user_input_ = {message->lx, message->ly, message->rx, message->ry,
-                   static_cast<UserCommand>(message->command)};
+    user_input_ = *message;
 }
 
 InterfaceConfiguration LeggedController::command_interface_configuration() const {

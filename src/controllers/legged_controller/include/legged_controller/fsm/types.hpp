@@ -4,6 +4,7 @@
 
 #pragma once
 #include <Eigen/Geometry>
+#include <control_input_msgs/msg/inputs.hpp>
 #include <robot_model/types.hpp>
 #include <vector>
 
@@ -16,7 +17,7 @@ inline Eigen::Map<const Vec12> JointVector(const std::vector<double>& values) {
     return Eigen::Map<const Vec12>(values.data());
 }
 
-enum class UserCommand : int {
+enum UserCommand : int {
     NONE = 0,
     PASSIVE = 1,
     GET_UP = 2,
@@ -61,10 +62,7 @@ struct LowlevelCmd {
         Vec12 tau = Vec12::Zero();  // Feedforward torque; PD terms are applied separately.
     } motor_command;
 };
-struct UserInput {
-    double lx = 0, ly = 0, rx = 0, ry = 0;
-    UserCommand command = UserCommand::NONE;
-};
+using UserInput = control_input_msgs::msg::Inputs;
 
 inline const char* StateToString(State state) {
     switch (state) {
