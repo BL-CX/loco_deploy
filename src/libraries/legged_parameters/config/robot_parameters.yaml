@@ -21,7 +21,7 @@ legged_parameters:
     validation:
       one_of<>:
       - - effort
-        - hybrid
+        - mit
   imu_name:
     type: string
     description: IMU sensor interface prefix.
