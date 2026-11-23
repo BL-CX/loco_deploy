@@ -1,33 +1,158 @@
-<mujoco model="go2 scene">
+<mujoco model="go2 multi-terrain scene">
   <include file="go2.xml"/>
-
-  <statistic center="0 0 0.1" extent="0.8"/>
-
-  <visual>
-    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
-    <rgba haze="0.15 0.25 0.35 1"/>
-    <global azimuth="-130" elevation="-20"/>
-  </visual>
-
+  <statistic center="0 0 0.1" extent="3" meansize="0.1"/>
+  
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
-    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
-      markrgb="0.8 0.8 0.8" width="300" height="300"/>
-    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <texture name="ground_checker" type="2d" builtin="checker" rgb1="0.20 0.27 0.33" rgb2="0.25 0.32 0.38" width="512" height="512"/>
+    <material name="ground" texture="ground_checker" texuniform="true" texrepeat="1 1" specular="0.05"/>
+    <material name="stairs" rgba="0.42 0.56 0.68 1"/>
+    <material name="stairs_alt" rgba="0.39 0.52 0.64 1"/>
+    <material name="slope" rgba="0.32 0.53 0.49 1"/>
+    <material name="platform" rgba="0.70 0.51 0.33 1"/>
+    <material name="hurdle" rgba="0.80 0.61 0.29 1"/>
   </asset>
 
   <worldbody>
-    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
-    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    <light name="sun" pos="2 -6 14" dir="-0.3 0.3 -1" directional="true" castshadow="false" diffuse="0.65 0.65 0.65" ambient="0.15 0.15 0.15" specular="0.1 0.1 0.1"/>
+    <geom name="floor" type="plane" pos="0 0 0" size="0 0 0.05" material="ground"/>
 
-    <geom pos="1.2 0 0.04" type="box"  size="0.1 2 0.04" quat="1.0 0 0 0"/>
-    <geom pos="1.6 0 0.04" type="box"  size="0.1 2 0.04" quat="1.0 0 0 0"/>
+    <!-- y=0：stairs 8 / 12 / 16 / 20 cm -->
+    <body name="stairs_8cm" pos="2.5 0 0">
+      <geom type="box" pos="0.15 0 0.04" size="0.15 1.2 0.04" material="stairs"/>
+      <geom type="box" pos="0.45 0 0.08" size="0.15 1.2 0.08" material="stairs_alt"/>
+      <geom type="box" pos="0.75 0 0.12" size="0.15 1.2 0.12" material="stairs"/>
+      <geom type="box" pos="1.05 0 0.16" size="0.15 1.2 0.16" material="stairs_alt"/>
+      <geom type="box" pos="1.65 0 0.20" size="0.45 1.2 0.20" material="stairs"/>
+      <geom type="box" pos="2.25 0 0.16" size="0.15 1.2 0.16" material="stairs"/>
+      <geom type="box" pos="2.55 0 0.12" size="0.15 1.2 0.12" material="stairs_alt"/>
+      <geom type="box" pos="2.85 0 0.08" size="0.15 1.2 0.08" material="stairs"/>
+      <geom type="box" pos="3.15 0 0.04" size="0.15 1.2 0.04" material="stairs_alt"/>
+    </body>
 
-    <geom pos="2.3 0 0.02" type="box"  size="0.2 2 0.15" quat="1.0 0 0 0"/>
-    <geom pos="2.6 0 0.02" type="box"  size="0.22 2 0.3" quat="1.0 0 0 0"/>
-    <geom pos="2.8 0 0.02" type="box"  size="0.23 2 0.45" quat="1.0 0 0 0"/>
-    <geom pos="3 0 0.02" type="box"  size="0.24 2 0.6" quat="1.0 0 0 0"/>
-    <geom pos="3.2 0 0.02" type="box"  size="0.25 2 0.75" quat="1.0 0 0 0"/>
-    <geom pos="3.4 0 0.02" type="box"  size="0.26 2 0.9" quat="1.0 0 0 0"/>
+    <body name="stairs_12cm" pos="7.3 0 0">
+      <geom type="box" pos="0.15 0 0.06" size="0.15 1.2 0.06" material="stairs"/>
+      <geom type="box" pos="0.45 0 0.12" size="0.15 1.2 0.12" material="stairs_alt"/>
+      <geom type="box" pos="0.75 0 0.18" size="0.15 1.2 0.18" material="stairs"/>
+      <geom type="box" pos="1.05 0 0.24" size="0.15 1.2 0.24" material="stairs_alt"/>
+      <geom type="box" pos="1.65 0 0.30" size="0.45 1.2 0.30" material="stairs"/>
+      <geom type="box" pos="2.25 0 0.24" size="0.15 1.2 0.24" material="stairs"/>
+      <geom type="box" pos="2.55 0 0.18" size="0.15 1.2 0.18" material="stairs_alt"/>
+      <geom type="box" pos="2.85 0 0.12" size="0.15 1.2 0.12" material="stairs"/>
+      <geom type="box" pos="3.15 0 0.06" size="0.15 1.2 0.06" material="stairs_alt"/>
+    </body>
+
+    <body name="stairs_16cm" pos="12.1 0 0">
+      <geom type="box" pos="0.15 0 0.08" size="0.15 1.2 0.08" material="stairs"/>
+      <geom type="box" pos="0.45 0 0.16" size="0.15 1.2 0.16" material="stairs_alt"/>
+      <geom type="box" pos="0.75 0 0.24" size="0.15 1.2 0.24" material="stairs"/>
+      <geom type="box" pos="1.05 0 0.32" size="0.15 1.2 0.32" material="stairs_alt"/>
+      <geom type="box" pos="1.65 0 0.40" size="0.45 1.2 0.40" material="stairs"/>
+      <geom type="box" pos="2.25 0 0.32" size="0.15 1.2 0.32" material="stairs"/>
+      <geom type="box" pos="2.55 0 0.24" size="0.15 1.2 0.24" material="stairs_alt"/>
+      <geom type="box" pos="2.85 0 0.16" size="0.15 1.2 0.16" material="stairs"/>
+      <geom type="box" pos="3.15 0 0.08" size="0.15 1.2 0.08" material="stairs_alt"/>
+    </body>
+
+    <body name="stairs_20cm" pos="16.9 0 0">
+      <geom type="box" pos="0.15 0 0.10" size="0.15 1.2 0.10" material="stairs"/>
+      <geom type="box" pos="0.45 0 0.20" size="0.15 1.2 0.20" material="stairs_alt"/>
+      <geom type="box" pos="0.75 0 0.30" size="0.15 1.2 0.30" material="stairs"/>
+      <geom type="box" pos="1.05 0 0.40" size="0.15 1.2 0.40" material="stairs_alt"/>
+      <geom type="box" pos="1.65 0 0.50" size="0.45 1.2 0.50" material="stairs"/>
+      <geom type="box" pos="2.25 0 0.40" size="0.15 1.2 0.40" material="stairs"/>
+      <geom type="box" pos="2.55 0 0.30" size="0.15 1.2 0.30" material="stairs_alt"/>
+      <geom type="box" pos="2.85 0 0.20" size="0.15 1.2 0.20" material="stairs"/>
+      <geom type="box" pos="3.15 0 0.10" size="0.15 1.2 0.10" material="stairs_alt"/>
+    </body>
+
+    <!-- y=-4：slopes 10 / 15 / 20 / 30 deg -->
+    <body name="slope_10deg" pos="2.5 -4 0">
+      <geom type="box" pos="0.728816922 0 -0.04" size="0.710798628 1.2 0.165950040" euler="0 -0.174532925199 0" material="slope"/>
+      <geom type="box" pos="1.7 0 0.12342889" size="0.3 1.2 0.12342889" material="slope"/>
+      <geom type="box" pos="2.671183078 0 -0.04" size="0.710798628 1.2 0.165950040" euler="0 0.174532925199 0" material="slope"/>
+    </body>
+
+    <body name="slope_15deg" pos="7.3 -4 0">
+      <geom type="box" pos="0.760975707 0 -0.04" size="0.724693326 1.2 0.235592039" euler="0 -0.261799387799 0" material="slope"/>
+      <geom type="box" pos="1.7 0 0.18756443" size="0.3 1.2 0.18756443" material="slope"/>
+      <geom type="box" pos="2.639024293 0 -0.04" size="0.724693326 1.2 0.235592039" euler="0 0.261799387799 0" material="slope"/>
+    </body>
+
+    <body name="slope_20deg" pos="12.1 -4 0">
+      <geom type="box" pos="0.807290841 0 -0.04" size="0.744924441 1.2 0.313697434" euler="0 -0.349065850399 0" material="slope"/>
+      <geom type="box" pos="1.7 0 0.25477916" size="0.3 1.2 0.25477916" material="slope"/>
+      <geom type="box" pos="2.592709159 0 -0.04" size="0.744924441 1.2 0.313697434" euler="0 0.349065850399 0" material="slope"/>
+    </body>
+
+    <body name="slope_30deg" pos="16.9 -4 0">
+      <geom type="box" pos="0.956427344 0 -0.04" size="0.808290377 1.2 0.512854688" euler="0 -0.523598775598 0" material="slope"/>
+      <geom type="box" pos="1.7 0 0.40414519" size="0.3 1.2 0.40414519" material="slope"/>
+      <geom type="box" pos="2.443572656 0 -0.04" size="0.808290377 1.2 0.512854688" euler="0 0.523598775598 0" material="slope"/>
+    </body>
+
+    <!-- y=4：high platform 20 / 30 / 50 / 70 cm -->
+    <body name="platform_20cm" pos="2.5 4 0">
+      <geom type="box" pos="0.75 0 0.10" size="0.75 1.2 0.10" material="platform"/>
+    </body>
+    <body name="platform_30cm" pos="7.3 4 0">
+      <geom type="box" pos="0.75 0 0.15" size="0.75 1.2 0.15" material="platform"/>
+    </body>
+    <body name="platform_50cm" pos="12.1 4 0">
+      <geom type="box" pos="0.75 0 0.25" size="0.75 1.2 0.25" material="platform"/>
+    </body>
+    <body name="platform_70cm" pos="16.9 4 0">
+      <geom type="box" pos="0.75 0 0.35" size="0.75 1.2 0.35" material="platform"/>
+    </body>
+
+    <!-- y=-8：hurdle -->
+    <body name="hurdle_10cm" pos="3 -8 0">
+      <geom type="box" pos="0 0 0.05" size="0.125 1.2 0.05" material="hurdle"/>
+    </body>
+    <body name="hurdle_20cm" pos="6.5 -8 0">
+      <geom type="box" pos="0 0 0.10" size="0.125 1.2 0.10" material="hurdle"/>
+    </body>
+    <body name="hurdle_25cm" pos="10 -8 0">
+      <geom type="box" pos="0 0 0.125" size="0.125 1.2 0.125" material="hurdle"/>
+    </body>
+    <body name="hurdle_30cm" pos="13.5 -8 0">
+      <geom type="box" pos="0 0 0.15" size="0.125 1.2 0.15" material="hurdle"/>
+    </body>
+    <body name="hurdle_35cm" pos="17 -8 0">
+      <geom type="box" pos="0 0 0.175" size="0.125 1.2 0.175" material="hurdle"/>
+    </body>
+    <body name="stepping_stones" pos="19.2 -8 0">
+      <geom type="box" pos="0.0 -0.25 0.04" size="0.25 0.45 0.04" material="stairs"/>
+      <geom type="box" pos="0.7  0.25 0.06" size="0.25 0.45 0.06" material="stairs"/>
+      <geom type="box" pos="1.4 -0.25 0.09" size="0.25 0.45 0.09" material="stairs"/>
+      <geom type="box" pos="2.1  0.25 0.06" size="0.25 0.45 0.06" material="stairs"/>
+      <geom type="box" pos="2.8 -0.25 0.04" size="0.25 0.45 0.04" material="stairs"/>
+    </body>
+
+    <!-- y=-8：gap 20 / 35 / 50 / 65 / 80 cm -->
+    <body name="gap" pos="0 8 0">
+      <geom type="box" pos="0.773337295 0 0.20276127" size="1.285496013 1.2 0.1" euler="0 -0.235544981 0" material="slope"/>
+      <!-- 起跳块：左边缘 2.0，右边缘 3.0 -->
+      <geom type="box" pos="2.5 0 0.3" size="0.5 1.2 0.3" material="slope"/>
+
+      <body name="gap_20" pos="3.20 0 0">
+        <geom type="box" pos="1.5 0 0.3" size="1.5 1.2 0.3" material="stairs"/>
+      </body>
+      <body name="gap_35" pos="6.55 0 0">
+        <geom type="box" pos="1.5 0 0.3" size="1.5 1.2 0.3" material="stairs"/>
+      </body>
+      <body name="gap_50" pos="10.05 0 0">
+        <geom type="box" pos="1.5 0 0.3" size="1.5 1.2 0.3" material="stairs"/>
+      </body>
+      <body name="gap_65" pos="13.70 0 0">
+        <geom type="box" pos="1.5 0 0.3" size="1.5 1.2 0.3" material="stairs"/>
+      </body>
+      <body name="gap_80" pos="17.50 0 0">
+        <geom type="box" pos="1.5 0 0.3" size="1.5 1.2 0.3" material="stairs"/>
+      </body>
+
+      <geom type="box" pos="22.726662705 0 0.20276127" size="1.285496013 1.2 0.1" euler="0 0.235544981 0" material="slope"/>
+    </body>
+    
   </worldbody>
 </mujoco>
