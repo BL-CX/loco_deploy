@@ -7,7 +7,9 @@
 #include <Eigen/Geometry>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cv_bridge/cv_bridge.h>
+#include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 
 namespace policy_runtime {
@@ -139,6 +141,7 @@ const std::vector<float>& PolicyRuntime::ComputeDepthFeatures(const PolicyInput&
 
     depth_features_.clear();
     std::vector<float> images;
+    cv::Mat depth;
     for (const auto age : config.history) {
         if (!input.depth[age]) return depth_features_;
         const auto& frame = *input.depth[age];
@@ -149,7 +152,6 @@ const std::vector<float>& PolicyRuntime::ComputeDepthFeatures(const PolicyInput&
         // Preserve the declared pixel type after Humble's byte-order conversion.
         const cv::Mat pixels(frame.height, frame.width, cv_bridge::getCvType(frame.encoding),
                              image->image.data, image->image.step);
-        cv::Mat depth;
         pixels.convertTo(depth, CV_32FC1, frame.encoding == "16UC1" ? 0.001 : 1.0);
         depth.forEach<float>([&](float& value, const int*) {
             if (!std::isfinite(value) || value <= 0.0f) value = config.range[1];
@@ -168,6 +170,12 @@ const std::vector<float>& PolicyRuntime::ComputeDepthFeatures(const PolicyInput&
         cv::min(depth, config.range[1], depth);
         depth = (depth - config.range[0]) / (config.range[1] - config.range[0]);
         images.insert(images.end(), depth.begin<float>(), depth.end<float>());
+    }
+    if (std::getenv("SHOW_DEPTH")) {
+        cv::Mat preview;
+        cv::resize(depth, preview, cv::Size(), 8, 8, cv::INTER_NEAREST);
+        cv::imshow("Policy depth", preview);
+        cv::waitKey(1);
     }
     depth_features_ = depth_encoder_->forward({images});
     return depth_features_;

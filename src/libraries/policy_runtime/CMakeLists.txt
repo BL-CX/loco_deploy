@@ -12,7 +12,7 @@ find_package(legged_parameters REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(cv_bridge REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core imgproc)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc highgui)
 
 set(ONNXRUNTIME_ROOT "" CACHE PATH "Optional external ONNX Runtime C++ SDK")
 option(POLICY_RUNTIME_WITH_ONNX "Enable ONNX inference when its C++ SDK is available" ON)
