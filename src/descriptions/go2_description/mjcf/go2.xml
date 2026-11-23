@@ -58,6 +58,7 @@
     <mesh file="calf_mirror_0.obj" />
     <mesh file="calf_mirror_1.obj" />
     <mesh file="foot.obj" />
+    <mesh file="cam_rack_2_30.STL" />
   </asset>
 
   <worldbody>
@@ -71,6 +72,7 @@
       <geom mesh="base_2" material="black" class="visual" />
       <geom mesh="base_3" material="white" class="visual" />
       <geom mesh="base_4" material="gray" class="visual" />
+      <geom mesh="cam_rack_2_30" material="black" class="visual" pos="0.286 0 0.081" quat="0.5 0.5 -0.5 -0.5" />
       <geom size="0.1881 0.04675 0.057" type="box" class="collision" />
       <geom size="0.05 0.045" pos="0.285 0 0.01" type="cylinder" class="collision" />
       <geom size="0.047" pos="0.293 0 -0.06" class="collision" />
