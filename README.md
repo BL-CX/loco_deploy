@@ -62,6 +62,27 @@ ros2 launch legged_bringup simulation.launch.py robot:=go2
 
 无界面运行可追加 `headless:=true`；无交互终端时追加 `keyboard:=false`。RL2–RL4 为预留策略槽位，需配置模型后使用。
 
+## 深度图可视化
+
+深度图可视化由环境变量 `SHOW_DEPTH` 控制，用于预览策略的深度输入。
+
+```bash
+export SHOW_DEPTH=1   # 启用深度图可视化；不设置或设为 0 则关闭
+```
+
+启用后，会在运行含深度图策略时弹出深度图窗口。
+
+## MuJoCo 仿真窗口快捷键
+
+以下操作需先让 **MuJoCo 仿真窗口获得焦点**。
+
+| 操作 | 快捷键 | 说明 |
+|---|---|---|
+| 切换相机视锥显示 | `Q` | 显示/隐藏各相机的视锥（frustum）线框 |
+| 视角跟随机器人 | `Ctrl` + 鼠标右键双击机器人 | 相机锁定并跟随该机器人移动 |
+
+> 提示：按 `Esc` 退出跟随模式，回到自由视角。
+
 ## 配置
 
 - 机器人参数：`src/legged_bringup/config/go2/robot.yaml`
