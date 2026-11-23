@@ -9,7 +9,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(ament_cmake REQUIRED)
 find_package(legged_parameters REQUIRED)
+find_package(sensor_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(cv_bridge REQUIRED)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc)
 
 set(ONNXRUNTIME_ROOT "" CACHE PATH "Optional external ONNX Runtime C++ SDK")
 option(POLICY_RUNTIME_WITH_ONNX "Enable ONNX inference when its C++ SDK is available" ON)
@@ -28,7 +31,10 @@ target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(${PROJECT_NAME} PUBLIC legged_parameters::policy_parameters PRIVATE Eigen3::Eigen)
+ament_target_dependencies(${PROJECT_NAME} PUBLIC sensor_msgs)
+target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(${PROJECT_NAME} PUBLIC legged_parameters::policy_parameters
+  PRIVATE Eigen3::Eigen cv_bridge::cv_bridge ${OpenCV_LIBRARIES})
 if(POLICY_RUNTIME_WITH_ONNX AND ONNXRUNTIME_INCLUDE_DIR AND ONNXRUNTIME_LIBRARY)
   target_compile_definitions(${PROJECT_NAME} PRIVATE USE_ONNX)
   target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE "${ONNXRUNTIME_INCLUDE_DIR}")
@@ -57,5 +63,5 @@ install(TARGETS ${PROJECT_NAME} EXPORT export_policy_runtime
 install(DIRECTORY include/ DESTINATION include)
 ament_export_targets(export_policy_runtime HAS_LIBRARY_TARGET NAMESPACE policy_runtime::)
 
-ament_export_dependencies(legged_parameters)
+ament_export_dependencies(legged_parameters sensor_msgs)
 ament_package()

@@ -8,6 +8,7 @@
 #include <array>
 #include <chrono>
 #include <exception>
+#include <rclcpp/rclcpp.hpp>
 
 namespace legged_controller {
 StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,
@@ -72,6 +73,8 @@ void StateRL::sendInput() {
         policy_input_.commands[i] += std::clamp(
             commands[i] - policy_input_.commands[i], -policy_.commands_rate_max, policy_.commands_rate_max);
     }
+    policy_input_.depth = _lowState->depth;
+
     policy_runtime::PolicyInput old;
     input_queue_.try_pop(old);
     input_queue_.try_push(policy_input_);

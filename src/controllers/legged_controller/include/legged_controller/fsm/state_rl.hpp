@@ -16,6 +16,7 @@
 #include "legged_controller/fsm/state.hpp"
 
 namespace legged_controller {
+// Samples robot inputs and applies joint actions; PolicyRuntime builds all policy observations.
 class StateRL final : public FSMState {
 public:
     StateRL(State id, const robot_model::QuadrupedRobot& model,
@@ -37,7 +38,7 @@ private:
     void runPolicy();
 
     std::unique_ptr<policy_runtime::PolicyRuntime> runtime_;
-    policy_runtime::PolicyInput policy_input_;  // Control-thread snapshot.
+    policy_runtime::PolicyInput policy_input_;  // Proprioception, commands and raw camera frames.
     std::vector<float> last_actions_;           // Last applied clipped actions, in policy order.
     const policy_runtime::Parameters policy_;
     tbb::concurrent_bounded_queue<policy_runtime::PolicyInput> input_queue_;

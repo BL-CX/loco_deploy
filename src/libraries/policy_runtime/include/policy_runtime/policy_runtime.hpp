@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <legged_parameters/policy_parameters.hpp>
 #include <memory>
+#include <sensor_msgs/msg/image.hpp>
 #include <vector>
 
 #include "policy_runtime/inference_runtime.hpp"
@@ -24,6 +25,7 @@ struct PolicyInput {
     std::array<float, 4> base_quat{0.0f, 0.0f, 0.0f, 1.0f};  // Eigen order: x, y, z, w; body to world.
     std::array<float, 3> ang_vel{};        // Body-frame angular velocity in rad/s.
     std::array<float, 3> commands{};       // Forward, lateral, and yaw commands before scaling.
+    std::array<sensor_msgs::msg::Image::ConstSharedPtr, 5> depth{};  // Newest first.
 };
 
 // Fixed policy parameters and state for one inference sequence.
@@ -42,6 +44,12 @@ private:
     ObservationBuffer history_obs_buf_;
     std::unique_ptr<InferenceRuntime::Model> model_;
     std::vector<float> obs_;
+    std::vector<float> model_state_;  // Actor state, independent of depth encoding.
+
+    // Visual processing: frame selection, preprocessing, encoder rate and feature cache.
+    const std::vector<float>& ComputeDepthFeatures(const PolicyInput& input);
+    std::unique_ptr<InferenceRuntime::Model> depth_encoder_;
+    std::vector<float> depth_features_;
 };
 
 }  // namespace policy_runtime
