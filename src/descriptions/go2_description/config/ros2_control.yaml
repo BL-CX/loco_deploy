@@ -3,6 +3,15 @@
   ros__parameters:
     update_rate: 500
     use_sim_time: true
+    mujoco_plugins:
+      camera:
+        type: mujoco_ros2_control_plugins/CameraPlugin
+        camera_publish_rate: 20.0
+        d435_depth:
+          frame_name: camera
+          depth_topic: /camera/depth/image_raw
+          info_topic: /camera/depth/camera_info
+          image_topic: /camera/color/image_raw
 
 controller_manager:
   ros__parameters:

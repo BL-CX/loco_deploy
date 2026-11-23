@@ -21,3 +21,30 @@ legged_controller:
         dof_vel_scale: 1.0
         commands_scale: [1.0, 0.6, 2.0]
         commands_rate_max: 0.1
+      policy1:
+        action_scale: [0.125, 0.25, 0.25, 0.125, 0.25, 0.25, 0.125, 0.25, 0.25, 0.125, 0.25, 0.25]
+        ang_vel_scale: 1.0
+        clip_obs: [100.0, 100.0, 100.0, .inf, .inf, .inf, .inf, .inf, .inf, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0,
+          100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0,
+          100.0, 100.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0]
+        commands_rate_max: 0.1
+        commands_scale: [1.0, 0.6, 2.0]
+        default_dof_pos: [-0.1, 0.8, -1.5, 0.1, 0.8, -1.5, -0.1, 1.0, -1.5, 0.1, 1.0, -1.5]
+        dof_pos_scale: 1.0
+        dof_vel_scale: 1.0
+        model_path: $(find-pkg-share legged_bringup)/config/go2/policy/proof_depth/actor.onnx
+        observations: [ang_vel, gravity_vec, commands, dof_pos, dof_vel, actions]
+        observations_history: [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+        observations_history_priority: term
+        policy_period: 0.02
+        rl_joint_mapping: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        rl_kd: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+        rl_kp: [25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0]
+        depth:
+          encoder_decimation: 5
+          state_size: 33
+          encoder_path: $(find-pkg-share legged_bringup)/config/go2/policy/proof_depth/depth_encoder.onnx
+          shape: [27, 48]
+          history: [2, 0]
+          crop: 2
+          range: [0.1, 2.0]

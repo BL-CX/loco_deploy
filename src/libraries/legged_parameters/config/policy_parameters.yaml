@@ -10,6 +10,44 @@ policy_parameters:
       description: Absolute model path; an empty string disables this policy.
       read_only: true
       default_value: ""
+    depth:
+      encoder_decimation:
+        type: int
+        description: Policy steps between depth feature updates; intermediate steps reuse cached features.
+        read_only: true
+        default_value: 1
+        validation:
+          gt_eq<>: [1]
+      state_size:
+        type: int
+        description: Model state elements appended to actor input and returned after joint actions; zero disables state.
+        read_only: true
+        default_value: 0
+      encoder_path:
+        type: string
+        description: Depth encoder ONNX path; empty appends preprocessed pixels directly.
+        read_only: true
+        default_value: ""
+      shape:
+        type: int_array
+        description: Depth height and width after nearest-neighbour resize, before cropping; empty disables depth observations.
+        read_only: true
+        default_value: []
+      history:
+        type: int_array
+        description: Camera-frame ages in model order; updates on camera frames.
+        read_only: true
+        default_value: [0]
+      crop:
+        type: int
+        description: Pixels removed from each edge before Gaussian blur.
+        read_only: true
+        default_value: 0
+      range:
+        type: double_array
+        description: Depth bounds in metres, normalized to zero and one.
+        read_only: true
+        default_value: [0.1, 2.0]
     policy_period:
       type: double
       description: Policy inference interval in seconds.

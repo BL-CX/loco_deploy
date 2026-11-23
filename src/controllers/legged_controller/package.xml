@@ -7,6 +7,8 @@
   <depend>controller_interface</depend><depend>pluginlib</depend><depend>control_input_msgs</depend>
   <depend>robot_model</depend>
   <depend>policy_runtime</depend>
+  <depend>sensor_msgs</depend>
+  <depend>realtime_tools</depend>
   <depend>legged_parameters</depend>
   <depend>libtbb-dev</depend>
   <export><build_type>ament_cmake</build_type></export>

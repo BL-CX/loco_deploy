@@ -3,10 +3,12 @@
  */
 
 #pragma once
+#include <array>
 #include <controller_interface/controller_interface.hpp>
 #include <functional>
 #include <legged_parameters/legged_parameters.hpp>
 #include <memory>
+#include <realtime_tools/realtime_buffer.hpp>
 
 #include "legged_controller/fsm/fsm.hpp"
 
@@ -38,6 +40,7 @@ public:
 private:
     void sendRecv(const LowlevelCmd *cmd, LowlevelState *state);
     void controlInputCallback(const control_input_msgs::msg::Inputs::ConstSharedPtr message);
+    void depthCallback(sensor_msgs::msg::Image::ConstSharedPtr image);
 
     // Parameter snapshot read during configuration.
     legged_parameters::Params params_;
@@ -50,5 +53,7 @@ private:
     // The FSM owns its model, states, and parameter snapshots.
     std::unique_ptr<FSM> fsm_;
     rclcpp::Subscription<control_input_msgs::msg::Inputs>::SharedPtr user_input_sub_;
+    rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr depth_sub_;
+    realtime_tools::RealtimeBuffer<std::array<sensor_msgs::msg::Image::ConstSharedPtr, 5>> depth_images_;
 };
 }  // namespace legged_controller
