@@ -51,7 +51,7 @@ def generate_launch_description():
     robot = LaunchConfiguration("robot")
     description = FindPackageShare([robot, "_description"])
     policy_file = ParameterFile(PathJoinSubstitution([
-        FindPackageShare("legged_bringup"), "config", robot, "policy", "policy.yaml",
+        FindPackageShare("legged_bringup"), "config", robot, "policy.yaml",
     ]), allow_substs=True)
     return LaunchDescription([
         DeclareLaunchArgument("robot", default_value="go2"),
@@ -62,8 +62,8 @@ def generate_launch_description():
             description, "xacro", "mujoco.xacro",
         ]), description="Robot Xacro defining the MuJoCo model and hardware interfaces."),
         DeclareLaunchArgument("headless", default_value="false", choices=["true", "false"]),
-        DeclareLaunchArgument("joystick", default_value="false", choices=["true", "false"]),
-        DeclareLaunchArgument("keyboard", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("joystick", default_value="true", choices=["true", "false"]),
+        DeclareLaunchArgument("keyboard", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("active_controllers", default_value=(
             "joint_state_broadcaster imu_sensor_broadcaster legged_controller")),
         OpaqueFunction(function=launch_setup, args=[policy_file]),

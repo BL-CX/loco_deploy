@@ -7,7 +7,6 @@
 #include <Eigen/Geometry>
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
 
 namespace policy_runtime {
 PolicyRuntime::PolicyRuntime(const Parameters& params,
@@ -29,16 +28,11 @@ PolicyRuntime::PolicyRuntime(const Parameters& params,
         history_obs_buf_ = ObservationBuffer(1, obs_dims, history_length, params_.observations_history_priority);
     }
     model_ = InferenceRuntime::ModelFactory::load_model(params_.model_path);
-    if (!model_) {
-        throw std::runtime_error("Failed to load policy model: " + params_.model_path);
-    }
 }
 
 const std::vector<float>& PolicyRuntime::ComputeObservation(
     const PolicyInput& input) {
-    Eigen::Quaternionf quat(input.base_quat[0], input.base_quat[1],
-                            input.base_quat[2], input.base_quat[3]);
-    quat.normalize();
+    const auto quat = Eigen::Map<const Eigen::Quaternionf>(input.base_quat.data()).normalized();
     const Eigen::Vector3f gravity =
         quat.conjugate() * Eigen::Vector3f(0.0f, 0.0f, -1.0f);
 
@@ -94,11 +88,8 @@ const std::vector<float>& PolicyRuntime::ComputeObservation(
     obs_.clear();
     for (const auto& obs_vec : obs_list) {
         for (double value : obs_vec) {
-            if (!params_.clip_obs.empty()) {
-                const double limit = params_.clip_obs[params_.clip_obs.size() == 1 ? 0 : obs_.size()];
-                value = std::clamp(value, -limit, limit);
-            }
-            obs_.push_back(value);
+            const double limit = params_.clip_obs[params_.clip_obs.size() == 1 ? 0 : obs_.size()];
+            obs_.push_back(std::clamp(value, -limit, limit));
         }
     }
     return obs_;

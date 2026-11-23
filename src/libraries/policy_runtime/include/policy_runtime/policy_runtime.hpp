@@ -21,8 +21,7 @@ struct PolicyInput {
     size_t step_count = 0;  // Starts at 1 on each RL entry; drives history initialization and phase.
     std::vector<float> q, dq;  // Controller joint order.
     std::vector<float> actions;  // Previous clipped actions, in policy joint order.
-    std::array<float, 4> base_quat{1.0f, 0.0f, 0.0f,
-                                   0.0f};  // Quaternion in w, x, y, z order; body to world.
+    std::array<float, 4> base_quat{0.0f, 0.0f, 0.0f, 1.0f};  // Eigen order: x, y, z, w; body to world.
     std::array<float, 3> ang_vel{};        // Body-frame angular velocity in rad/s.
     std::array<float, 3> commands{};       // Forward, lateral, and yaw commands before scaling.
 };

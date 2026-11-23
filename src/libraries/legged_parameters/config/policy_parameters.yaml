@@ -80,17 +80,17 @@ policy_parameters:
       default_value: []
     clip_actions_lower:
       type: double_array
-      description: Optional lower action bounds.
+      description: Lower action bounds; one value for all joints or one per joint. Negative infinity disables the lower bound.
       read_only: true
-      default_value: []
+      default_value: [-.inf]
     clip_actions_upper:
       type: double_array
-      description: Optional upper action bounds.
+      description: Upper action bounds; one value for all joints or one per joint. Positive infinity disables the upper bound.
       read_only: true
-      default_value: []
+      default_value: [.inf]
     clip_obs:
       type: double_array
-      description: Symmetric observation limits after scaling; a legacy scalar or single-element array applies to all dimensions, otherwise use one value per single-frame dimension. Empty disables clipping.
+      description: Symmetric observation limits after scaling; one value for all dimensions or one per single-frame dimension. Positive infinity disables clipping.
       read_only: true
       default_value: [100.0]
       validation:

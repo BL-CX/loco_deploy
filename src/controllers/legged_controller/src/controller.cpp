@@ -14,7 +14,7 @@ namespace {
 constexpr std::array<const char *, 5> command_types{"position", "velocity", "effort", "kp", "kd"};
 constexpr std::array<const char *, 3> state_types{"position", "velocity", "effort"};
 constexpr std::array<const char *, 10> imu_state_types{
-    "orientation.w", "orientation.x", "orientation.y", "orientation.z",
+    "orientation.x", "orientation.y", "orientation.z", "orientation.w",
     "angular_velocity.x", "angular_velocity.y", "angular_velocity.z",
     "linear_acceleration.x", "linear_acceleration.y", "linear_acceleration.z"};
 }  // namespace
@@ -99,9 +99,9 @@ void LeggedController::sendRecv(const LowlevelCmd *cmd, LowlevelState *state) {
         state->motor_state.tau[i] = state_interfaces_[i * state_types.size() + 2].get_value();
     }
     const size_t imu_offset = params_.joints.size() * state_types.size();
-    state->imu.quaternion = Eigen::Quaterniond(
-        state_interfaces_[imu_offset + 0].get_value(), state_interfaces_[imu_offset + 1].get_value(),
-        state_interfaces_[imu_offset + 2].get_value(), state_interfaces_[imu_offset + 3].get_value());
+    for (int i = 0; i < 4; ++i) {
+        state->imu.quaternion.coeffs()[i] = state_interfaces_[imu_offset + i].get_value();
+    }
     for (int i = 0; i < 3; ++i) {
         state->imu.gyroscope[i] = state_interfaces_[imu_offset + 4 + i].get_value();
         state->imu.accelerometer[i] = state_interfaces_[imu_offset + 7 + i].get_value();
@@ -133,5 +133,4 @@ return_type LeggedController::update(const rclcpp::Time &,
     return return_type::OK;
 }
 }  // namespace legged_controller
-PLUGINLIB_EXPORT_CLASS(legged_controller::LeggedController,
-                       controller_interface::ControllerInterface)
+PLUGINLIB_EXPORT_CLASS(legged_controller::LeggedController, controller_interface::ControllerInterface)

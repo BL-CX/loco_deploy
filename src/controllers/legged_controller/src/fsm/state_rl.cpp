@@ -65,10 +65,7 @@ void StateRL::sendInput() {
     policy_input_.actions = last_actions_;
     std::copy_n(_lowState->motor_state.q.data(), num_of_dofs_, policy_input_.q.begin());
     std::copy_n(_lowState->motor_state.dq.data(), num_of_dofs_, policy_input_.dq.begin());
-    policy_input_.base_quat[0] = _lowState->imu.quaternion.w();
-    policy_input_.base_quat[1] = _lowState->imu.quaternion.x();
-    policy_input_.base_quat[2] = _lowState->imu.quaternion.y();
-    policy_input_.base_quat[3] = _lowState->imu.quaternion.z();
+    std::copy_n(_lowState->imu.quaternion.coeffs().data(), 4, policy_input_.base_quat.begin());
     std::copy_n(_lowState->imu.gyroscope.data(), 3, policy_input_.ang_vel.begin());
     const std::array<double, 3> commands = {user_input_.ly, user_input_.lx, user_input_.rx};
     for (size_t i = 0; i < commands.size(); ++i) {
@@ -91,7 +88,9 @@ void StateRL::runPolicy() {
                 input.step_count = ++step_count_;
                 auto output = runtime_->Compute(input);
                 for (size_t i = 0; i < num_of_dofs_; ++i) {
-                    output[i] = std::clamp<double>(output[i], policy_.clip_actions_lower[i], policy_.clip_actions_upper[i]);
+                    output[i] = std::clamp<double>(output[i],
+                        policy_.clip_actions_lower[policy_.clip_actions_lower.size() == 1 ? 0 : i],
+                        policy_.clip_actions_upper[policy_.clip_actions_upper.size() == 1 ? 0 : i]);
                 }
                 std::vector<float> old;
                 output_queue_.try_pop(old);
