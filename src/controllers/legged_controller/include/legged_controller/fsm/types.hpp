@@ -4,8 +4,10 @@
 
 #pragma once
 #include <Eigen/Geometry>
+#include <array>
 #include <control_input_msgs/msg/inputs.hpp>
 #include <robot_model/types.hpp>
+#include <sensor_msgs/msg/image.hpp>
 #include <vector>
 
 namespace legged_controller {
@@ -52,6 +54,7 @@ struct LowlevelState {
         robot_model::Vec3 gyroscope = robot_model::Vec3::Zero();
         robot_model::Vec3 accelerometer = robot_model::Vec3::Zero();
     } imu;
+    std::array<sensor_msgs::msg::Image::ConstSharedPtr, 5> depth{};  // Newest first.
 };
 struct LowlevelCmd {
     struct MotorCommand {

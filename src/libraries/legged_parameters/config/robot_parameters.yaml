@@ -27,6 +27,11 @@ legged_parameters:
     description: IMU sensor interface prefix.
     read_only: true
     default_value: imu
+  depth_topic:
+    type: string
+    description: Raw optical-axis depth image, 32FC1 metres or 16UC1 millimetres.
+    read_only: true
+    default_value: /camera/depth/image_raw
   torque_limits:
     type: double_array
     description: Absolute PD plus feedforward torque limits in N m and controller order.

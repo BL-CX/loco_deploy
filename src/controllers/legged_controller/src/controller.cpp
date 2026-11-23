@@ -43,11 +43,23 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
         "control_input", 10,
         std::bind(&LeggedController::controlInputCallback, this, std::placeholders::_1));
 
+    depth_sub_ = get_node()->create_subscription<sensor_msgs::msg::Image>(
+        params_.depth_topic, rclcpp::SensorDataQoS(),
+        std::bind(&LeggedController::depthCallback, this, std::placeholders::_1));
+
     return CallbackReturn::SUCCESS;
 }
 
 void LeggedController::controlInputCallback(const control_input_msgs::msg::Inputs::ConstSharedPtr message) {
     user_input_ = *message;
+}
+
+void LeggedController::depthCallback(sensor_msgs::msg::Image::ConstSharedPtr image) {
+    auto frames = *depth_images_.readFromNonRT();
+    if (!frames[0]) frames.fill(image);
+    std::move_backward(frames.begin(), frames.end() - 1, frames.end());
+    frames[0] = std::move(image);
+    depth_images_.writeFromNonRT(frames);
 }
 
 InterfaceConfiguration LeggedController::command_interface_configuration() const {
@@ -89,6 +101,8 @@ CallbackReturn LeggedController::on_cleanup(const rclcpp_lifecycle::State &) {
     // Join inference workers during cleanup, outside the control loop.
     fsm_.reset();
     user_input_sub_.reset();
+    depth_sub_.reset();
+    depth_images_.reset();
     return CallbackReturn::SUCCESS;
 }
 
@@ -106,6 +120,7 @@ void LeggedController::sendRecv(const LowlevelCmd *cmd, LowlevelState *state) {
         state->imu.gyroscope[i] = state_interfaces_[imu_offset + 4 + i].get_value();
         state->imu.accelerometer[i] = state_interfaces_[imu_offset + 7 + i].get_value();
     }
+    state->depth = *depth_images_.readFromRT();
     if (params_.command_mode == "effort") {
         // Combine PD feedback and feedforward torque before applying limits.
         for (int i = 0; i < 12; ++i) {
