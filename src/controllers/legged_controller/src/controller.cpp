@@ -3,6 +3,7 @@
  */
 
 #include "legged_controller/controller.hpp"
+#include "legged_controller/diagnostics.hpp"
 
 #include <algorithm>
 #include <array>
@@ -35,6 +36,7 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
         const auto policies = policy_parameters::ParamListener(get_node(), "policies").get_params();
         context_.input = *input_buffer_.readFromRT();
         fsm_ = std::make_unique<FSM>(params_, policies, &context_);
+        diagnostics_ = std::make_unique<ControllerDiagnostics>(get_node());
     } catch (const std::exception &error) {
         RCLCPP_ERROR(get_node()->get_logger(), "%s", error.what());
         return CallbackReturn::ERROR;
@@ -94,10 +96,12 @@ CallbackReturn LeggedController::on_activate(const rclcpp_lifecycle::State &) {
 
 CallbackReturn LeggedController::on_deactivate(const rclcpp_lifecycle::State &) {
     fsm_->initialize();
+    diagnostics_->deactivate();
     return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn LeggedController::on_cleanup(const rclcpp_lifecycle::State &) {
+    diagnostics_.reset();
     // Join inference workers during cleanup, outside the control loop.
     fsm_.reset();
     user_input_sub_.reset();
@@ -148,6 +152,7 @@ return_type LeggedController::update(const rclcpp::Time &,
     context_.input = *input_buffer_.readFromRT();
     sendRecv(&context_.command, &context_.state);
     fsm_->run();
+    diagnostics_->sample(fsm_->getState(), context_, fsm_->inferenceTimeMs());
     return return_type::OK;
 }
 }  // namespace legged_controller

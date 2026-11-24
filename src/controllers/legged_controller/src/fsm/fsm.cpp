@@ -57,6 +57,8 @@ void FSM::run() {
         if (next_state_id != current_state_->state_id) {
             next_state_ = getNextState(next_state_id);
             mode_ = Mode::CHANGE;
+            RCLCPP_INFO(rclcpp::get_logger("legged_controller.fsm"), "Switched from %s to %s",
+                        StateToString(current_state_->state_id), StateToString(next_state_->state_id));
         }
     } else if (mode_ == Mode::CHANGE) {
         previous_state_ = current_state_->state_id;

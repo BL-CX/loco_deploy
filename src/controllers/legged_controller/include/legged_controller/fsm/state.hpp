@@ -19,6 +19,7 @@ public:
     virtual void run() = 0;
     virtual void exit() {}
     virtual State checkChange() const = 0;
+    virtual double inferenceTimeMs() const { return -1.0; }
     const State state_id;
 
 protected:

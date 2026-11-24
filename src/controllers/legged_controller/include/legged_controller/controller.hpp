@@ -14,6 +14,7 @@
 
 namespace legged_controller {
 class FSM;
+class ControllerDiagnostics;
 
 class LeggedController : public controller_interface::ControllerInterface {
 public:
@@ -41,6 +42,7 @@ private:
     void sendRecv(const LowlevelCmd *cmd, LowlevelState *state);
     void controlInputCallback(const control_input_msgs::msg::Inputs::ConstSharedPtr message);
     void depthCallback(sensor_msgs::msg::Image::ConstSharedPtr image);
+    std::unique_ptr<ControllerDiagnostics> diagnostics_;
 
     // Parameter snapshot read during configuration.
     legged_parameters::Params params_;

@@ -22,6 +22,7 @@ public:
     void initialize();
     void run();
     State getState() const;
+    double inferenceTimeMs() const { return current_state_->inferenceTimeMs(); }
 
 private:
     enum class Mode { NORMAL,

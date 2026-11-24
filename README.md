@@ -13,7 +13,7 @@ sudo apt install build-essential cmake git curl unzip python3-colcon-common-exte
   ros-humble-ros2-control ros-humble-ros2-controllers \
   ros-humble-generate-parameter-library ros-humble-cv-bridge \
   ros-humble-xacro ros-humble-robot-state-publisher ros-humble-joy \
-  ros-humble-mujoco-ros2-control
+  ros-humble-mujoco-ros2-control ros-humble-diagnostic-updater python3-rich
 
 git clone https://github.com/xjtuir/loco_deploy.git
 cd loco_deploy

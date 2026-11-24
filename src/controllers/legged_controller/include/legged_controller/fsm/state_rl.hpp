@@ -28,6 +28,7 @@ public:
     void run() override;
     void exit() override;
     State checkChange() const override;
+    double inferenceTimeMs() const override { return inference_ms_.load(std::memory_order_relaxed); }
 
 private:
     enum class WorkerState { Idle,
@@ -45,6 +46,7 @@ private:
     tbb::concurrent_bounded_queue<std::vector<float>> output_queue_;
     size_t num_of_dofs_ = 0;
     std::atomic<size_t> step_count_{0};
+    std::atomic<double> inference_ms_{-1.0};
     std::atomic<WorkerState> worker_state_{WorkerState::Idle};
     std::thread worker_;
 };

@@ -33,6 +33,7 @@ StateRL::~StateRL() {
 }
 
 void StateRL::enter() {
+    inference_ms_.store(-1.0, std::memory_order_relaxed);
     if (!runtime_) return;
     output_queue_.try_pop(last_actions_);
     last_actions_.assign(num_of_dofs_, 0.0f);
@@ -89,7 +90,10 @@ void StateRL::runPolicy() {
             try {
                 input_queue_.try_pop(input);  // Keep the last snapshot if empty.
                 input.step_count = ++step_count_;
+                const auto inference_start = std::chrono::steady_clock::now();
                 auto output = runtime_->Compute(input);
+                inference_ms_.store(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - inference_start).count(),
+                                    std::memory_order_relaxed);
                 for (size_t i = 0; i < num_of_dofs_; ++i) {
                     output[i] = std::clamp<double>(output[i],
                                                    policy_.clip_actions_lower[policy_.clip_actions_lower.size() == 1 ? 0 : i],

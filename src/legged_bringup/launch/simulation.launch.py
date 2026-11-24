@@ -16,6 +16,12 @@ def launch_setup(context, policy_file):
     return [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(PathJoinSubstitution([
+                FindPackageShare("legged_bringup"), "launch", "diagnostics.launch.py",
+            ])),
+            condition=IfCondition(LaunchConfiguration("diagnostics")),
+        ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(PathJoinSubstitution([
                 FindPackageShare("mujoco_interface"), "launch", "simulation.launch.py",
             ])),
             launch_arguments={
@@ -61,6 +67,8 @@ def generate_launch_description():
         DeclareLaunchArgument("xacro_file", default_value=PathJoinSubstitution([
             description, "xacro", "mujoco.xacro",
         ]), description="Robot Xacro defining the MuJoCo model and hardware interfaces."),
+        DeclareLaunchArgument("diagnostics", default_value="true", choices=["true", "false"],
+                              description="Show a live diagnostics table below launch logs in interactive terminals."),
         DeclareLaunchArgument("headless", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("joystick", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("keyboard", default_value="true", choices=["true", "false"]),
