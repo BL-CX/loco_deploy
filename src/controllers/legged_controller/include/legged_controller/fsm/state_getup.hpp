@@ -9,10 +9,9 @@ namespace legged_controller {
 class StateGetUp final : public FSMState {
 public:
     StateGetUp(const robot_model::QuadrupedRobot& model,
-               const legged_parameters::Params& params, const LowlevelState* lowState, LowlevelCmd* lowCmd,
-               const UserInput& input,
+               const legged_parameters::Params& params, ControlContext* context,
                const State& previous_state)
-        : FSMState(State::GetUp, model, params, lowState, lowCmd, input,
+        : FSMState(State::GetUp, model, params, context,
                    previous_state) {}
     void enter() override;
     void run() override;

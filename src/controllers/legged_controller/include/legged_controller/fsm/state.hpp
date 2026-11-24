@@ -12,8 +12,7 @@ namespace legged_controller {
 class FSMState {
 public:
     FSMState(State id, const robot_model::QuadrupedRobot& model,
-             const legged_parameters::Params& params, const LowlevelState* lowState, LowlevelCmd* lowCmd,
-             const UserInput& input,
+             const legged_parameters::Params& params, ControlContext* context,
              const State& previous_state);
     virtual ~FSMState() = default;
     virtual void enter() {}
@@ -32,9 +31,7 @@ protected:
                         double dt, LowlevelCmd* command) const;
     const robot_model::QuadrupedRobot& robot_model_;
     const legged_parameters::Params& params_;
-    const LowlevelState* _lowState;
-    const UserInput& user_input_;
-    LowlevelCmd* _lowCmd;
+    ControlContext* context_;
     const State& previous_state_;
 };
 }  // namespace legged_controller

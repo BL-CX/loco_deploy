@@ -8,7 +8,7 @@ namespace legged_controller {
 void StateGetDown::enter() {
     percent_getdown1_ = percent_getdown2_ = percent_getdown_ = 0;
     start_feet_pos_ = robot_model_.getFeet2BPositions(
-        robot_model::vec12ToVec34(_lowState->motor_state.q),
+        robot_model::vec12ToVec34(context_->state.joint_pos),
         robot_model::FrameType::BODY);
     process_feet_pos_ = robot_model_.getFeet2BPositions(
         robot_model::vec12ToVec34(JointVector(params_.fsm.stand_dof_pos)),
@@ -21,22 +21,22 @@ void StateGetDown::enter() {
 
 void StateGetDown::run() {
     if (PosInterpolate(percent_getdown1_, start_feet_pos_, process_feet_pos_,
-                       1.6, (1.0 / params_.update_rate), _lowCmd)) {
+                       1.6, (1.0 / params_.update_rate), &context_->command)) {
         return;
     }
     if (PosInterpolate(percent_getdown2_, process_feet_pos_, process_feet_pos_,
-                       .2, (1.0 / params_.update_rate), _lowCmd)) {
+                       .2, (1.0 / params_.update_rate), &context_->command)) {
         return;
     }
     PosInterpolate(percent_getdown_, process_feet_pos_, lie_feet_pos_, .6,
-                   (1.0 / params_.update_rate), _lowCmd);
+                   (1.0 / params_.update_rate), &context_->command);
 }
 
 State StateGetDown::checkChange() const {
-    if (user_input_.command == UserCommand::PASSIVE) {
+    if (context_->input.command == UserCommand::PASSIVE) {
         return State::Passive;
     }
-    if (user_input_.command == UserCommand::GET_UP) {
+    if (context_->input.command == UserCommand::GET_UP) {
         return State::GetUp;
     }
     return percent_getdown_ >= 1 ? State::Passive : State::GetDown;

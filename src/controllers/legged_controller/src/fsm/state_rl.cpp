@@ -14,8 +14,8 @@ namespace legged_controller {
 StateRL::StateRL(State id, const robot_model::QuadrupedRobot &model,
                  const legged_parameters::Params &params,
                  const policy_runtime::Parameters &policy,
-                 const LowlevelState *lowState, LowlevelCmd *lowCmd, const UserInput &input, const State &previous_state)
-    : FSMState(id, model, params, lowState, lowCmd, input, previous_state),
+                 ControlContext* context, const State &previous_state)
+    : FSMState(id, model, params, context, previous_state),
       policy_(policy) {
     input_queue_.set_capacity(1);
     output_queue_.set_capacity(1);
@@ -49,14 +49,14 @@ void StateRL::exit() {
 void StateRL::run() {
     if (!runtime_) return;
     if (output_queue_.try_pop(last_actions_) && step_count_ > 10) {
-        _lowCmd->motor_command.dq.setZero();
-        _lowCmd->motor_command.tau.setZero();
+        context_->command.joint_vel.setZero();
+        context_->command.joint_effort.setZero();
         for (size_t i = 0; i < num_of_dofs_; ++i) {
             const size_t joint = policy_.rl_joint_mapping[i];
-            _lowCmd->motor_command.q[joint] = policy_.default_dof_pos[i] +
+            context_->command.joint_pos[joint] = policy_.default_dof_pos[i] +
                                               last_actions_[i] * policy_.action_scale[i];
-            _lowCmd->motor_command.kp[joint] = policy_.rl_kp[i];
-            _lowCmd->motor_command.kd[joint] = policy_.rl_kd[i];
+            context_->command.kp[joint] = policy_.rl_kp[i];
+            context_->command.kd[joint] = policy_.rl_kd[i];
         }
     }
     sendInput();
@@ -64,16 +64,16 @@ void StateRL::run() {
 
 void StateRL::sendInput() {
     policy_input_.actions = last_actions_;
-    std::copy_n(_lowState->motor_state.q.data(), num_of_dofs_, policy_input_.q.begin());
-    std::copy_n(_lowState->motor_state.dq.data(), num_of_dofs_, policy_input_.dq.begin());
-    std::copy_n(_lowState->imu.quaternion.coeffs().data(), 4, policy_input_.base_quat.begin());
-    std::copy_n(_lowState->imu.gyroscope.data(), 3, policy_input_.ang_vel.begin());
-    const std::array<double, 3> commands = {user_input_.ly, user_input_.lx, user_input_.rx};
+    std::copy_n(context_->state.joint_pos.data(), num_of_dofs_, policy_input_.q.begin());
+    std::copy_n(context_->state.joint_vel.data(), num_of_dofs_, policy_input_.dq.begin());
+    std::copy_n(context_->state.orientation.coeffs().data(), 4, policy_input_.base_quat.begin());
+    std::copy_n(context_->state.angular_velocity.data(), 3, policy_input_.ang_vel.begin());
+    const std::array<double, 3> commands = {context_->input.ly, context_->input.lx, context_->input.rx};
     for (size_t i = 0; i < commands.size(); ++i) {
         policy_input_.commands[i] += std::clamp(
             commands[i] - policy_input_.commands[i], -policy_.commands_rate_max, policy_.commands_rate_max);
     }
-    policy_input_.depth = _lowState->depth;
+    policy_input_.depth = context_->state.depth;
 
     policy_runtime::PolicyInput old;
     input_queue_.try_pop(old);
@@ -92,8 +92,8 @@ void StateRL::runPolicy() {
                 auto output = runtime_->Compute(input);
                 for (size_t i = 0; i < num_of_dofs_; ++i) {
                     output[i] = std::clamp<double>(output[i],
-                        policy_.clip_actions_lower[policy_.clip_actions_lower.size() == 1 ? 0 : i],
-                        policy_.clip_actions_upper[policy_.clip_actions_upper.size() == 1 ? 0 : i]);
+                                                   policy_.clip_actions_lower[policy_.clip_actions_lower.size() == 1 ? 0 : i],
+                                                   policy_.clip_actions_upper[policy_.clip_actions_upper.size() == 1 ? 0 : i]);
                 }
                 std::vector<float> old;
                 output_queue_.try_pop(old);
@@ -110,7 +110,7 @@ State StateRL::checkChange() const {
     if (!runtime_ || worker_state_ == WorkerState::Failed) {
         return State::Passive;
     }
-    switch (user_input_.command) {
+    switch (context_->input.command) {
         case UserCommand::PASSIVE:
             return State::Passive;
         case UserCommand::GET_UP:

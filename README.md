@@ -91,6 +91,8 @@ export SHOW_DEPTH=1   # 启用深度图可视化；不设置或设为 0 则关�
 
 替换策略时需同步检查模型路径、观测项及历史顺序、关节映射和动作缩放。
 
+控制器、FSM 和各状态共享 `ControlContext`：`state` 为拍平后的机器人反馈，`command` 为关节指令，`input` 为本周期从 `RealtimeBuffer` 复制的输入快照。控制器在调用无参 `fsm_->run()` 前更新该快照，字段统一通过 `context_.input.ly` 等形式访问；策略工作线程使用独立的输入快照。
+
 ## 参考项目
 
 - [rl_sar](https://github.com/fan-ziqi/rl_sar)

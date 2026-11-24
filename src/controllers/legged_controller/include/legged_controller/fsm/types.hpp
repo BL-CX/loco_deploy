@@ -44,28 +44,28 @@ enum class State {
 };
 
 struct LowlevelState {
-    struct MotorState {
-        Vec12 q = Vec12::Zero();
-        Vec12 dq = Vec12::Zero();
-        Vec12 tau = Vec12::Zero();  // Measured joint effort.
-    } motor_state;
-    struct Imu {
-        Eigen::Quaterniond quaternion = Eigen::Quaterniond::Identity();
-        robot_model::Vec3 gyroscope = robot_model::Vec3::Zero();
-        robot_model::Vec3 accelerometer = robot_model::Vec3::Zero();
-    } imu;
+    Vec12 joint_pos = Vec12::Zero();
+    Vec12 joint_vel = Vec12::Zero();
+    Vec12 joint_effort = Vec12::Zero();  // Measured joint effort.
+    Eigen::Quaterniond orientation = Eigen::Quaterniond::Identity();
+    robot_model::Vec3 angular_velocity = robot_model::Vec3::Zero();
+    robot_model::Vec3 linear_acceleration = robot_model::Vec3::Zero();
     std::array<sensor_msgs::msg::Image::ConstSharedPtr, 5> depth{};  // Newest first.
 };
 struct LowlevelCmd {
-    struct MotorCommand {
-        Vec12 q = Vec12::Zero();
-        Vec12 dq = Vec12::Zero();
-        Vec12 kp = Vec12::Zero();
-        Vec12 kd = Vec12::Zero();
-        Vec12 tau = Vec12::Zero();  // Feedforward torque; PD terms are applied separately.
-    } motor_command;
+    Vec12 joint_pos = Vec12::Zero();
+    Vec12 joint_vel = Vec12::Zero();
+    Vec12 joint_effort = Vec12::Zero();  // Feedforward torque; PD terms are applied separately.
+    Vec12 kp = Vec12::Zero();
+    Vec12 kd = Vec12::Zero();
 };
 using UserInput = control_input_msgs::msg::Inputs;
+
+struct ControlContext {
+    LowlevelState state;
+    LowlevelCmd command;
+    UserInput input;  // Snapshot copied from input_buffer_ once per control cycle.
+};
 
 inline const char* StateToString(State state) {
     switch (state) {

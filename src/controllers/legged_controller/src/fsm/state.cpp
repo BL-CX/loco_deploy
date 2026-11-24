@@ -10,23 +10,20 @@ namespace legged_controller {
 using robot_model::FrameType;
 
 FSMState::FSMState(State id, const robot_model::QuadrupedRobot& model,
-                   const legged_parameters::Params& params, const LowlevelState* lowState, LowlevelCmd* lowCmd,
-                   const UserInput& input,
+                   const legged_parameters::Params& params, ControlContext* context,
                    const State& previous_state)
     : state_id(id),
       robot_model_(model),
       params_(params),
-      _lowState(lowState),
-      user_input_(input),
-      _lowCmd(lowCmd),
+      context_(context),
       previous_state_(previous_state) {}
 
 void FSMState::target(const Vec12& q, LowlevelCmd* command) const {
-    command->motor_command.q = q;
-    command->motor_command.dq.setZero();
-    command->motor_command.kp = JointVector(params_.fsm.fixed_kp);
-    command->motor_command.kd = JointVector(params_.fsm.fixed_kd);
-    command->motor_command.tau.setZero();
+    command->joint_pos = q;
+    command->joint_vel.setZero();
+    command->kp = JointVector(params_.fsm.fixed_kp);
+    command->kd = JointVector(params_.fsm.fixed_kd);
+    command->joint_effort.setZero();
 }
 
 bool FSMState::Interpolate(double& percent, const Vec12& start_pos,

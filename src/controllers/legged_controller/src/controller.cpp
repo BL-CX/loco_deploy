@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <pluginlib/class_list_macros.hpp>
 
 namespace legged_controller {
@@ -34,7 +33,8 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
     try {
         params_ = legged_parameters::ParamListener(get_node()).get_params();
         const auto policies = policy_parameters::ParamListener(get_node(), "policies").get_params();
-        fsm_ = std::make_unique<FSM>(params_, policies, lowState_.get(), lowCmd_.get(), user_input_);
+        context_.input = *input_buffer_.readFromRT();
+        fsm_ = std::make_unique<FSM>(params_, policies, &context_);
     } catch (const std::exception &error) {
         RCLCPP_ERROR(get_node()->get_logger(), "%s", error.what());
         return CallbackReturn::ERROR;
@@ -51,7 +51,7 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
 }
 
 void LeggedController::controlInputCallback(const control_input_msgs::msg::Inputs::ConstSharedPtr message) {
-    user_input_ = *message;
+    input_buffer_.writeFromNonRT(*message);
 }
 
 void LeggedController::depthCallback(sensor_msgs::msg::Image::ConstSharedPtr image) {
@@ -103,47 +103,50 @@ CallbackReturn LeggedController::on_cleanup(const rclcpp_lifecycle::State &) {
     user_input_sub_.reset();
     depth_sub_.reset();
     depth_images_.reset();
+    context_.input = UserInput();
+    input_buffer_.reset();
     return CallbackReturn::SUCCESS;
 }
 
 void LeggedController::sendRecv(const LowlevelCmd *cmd, LowlevelState *state) {
     for (int i = 0; i < 12; ++i) {
-        state->motor_state.q[i] = state_interfaces_[i * state_types.size()].get_value();
-        state->motor_state.dq[i] = state_interfaces_[i * state_types.size() + 1].get_value();
-        state->motor_state.tau[i] = state_interfaces_[i * state_types.size() + 2].get_value();
+        state->joint_pos[i] = state_interfaces_[i * state_types.size()].get_value();
+        state->joint_vel[i] = state_interfaces_[i * state_types.size() + 1].get_value();
+        state->joint_effort[i] = state_interfaces_[i * state_types.size() + 2].get_value();
     }
     const size_t imu_offset = params_.joints.size() * state_types.size();
     for (int i = 0; i < 4; ++i) {
-        state->imu.quaternion.coeffs()[i] = state_interfaces_[imu_offset + i].get_value();
+        state->orientation.coeffs()[i] = state_interfaces_[imu_offset + i].get_value();
     }
     for (int i = 0; i < 3; ++i) {
-        state->imu.gyroscope[i] = state_interfaces_[imu_offset + 4 + i].get_value();
-        state->imu.accelerometer[i] = state_interfaces_[imu_offset + 7 + i].get_value();
+        state->angular_velocity[i] = state_interfaces_[imu_offset + 4 + i].get_value();
+        state->linear_acceleration[i] = state_interfaces_[imu_offset + 7 + i].get_value();
     }
     state->depth = *depth_images_.readFromRT();
     if (params_.command_mode == "effort") {
         // Combine PD feedback and feedforward torque before applying limits.
         for (int i = 0; i < 12; ++i) {
             const double tau =
-                cmd->motor_command.tau[i] +
-                cmd->motor_command.kp[i] * (cmd->motor_command.q[i] - state->motor_state.q[i]) +
-                cmd->motor_command.kd[i] * (cmd->motor_command.dq[i] - state->motor_state.dq[i]);
+                cmd->joint_effort[i] +
+                cmd->kp[i] * (cmd->joint_pos[i] - state->joint_pos[i]) +
+                cmd->kd[i] * (cmd->joint_vel[i] - state->joint_vel[i]);
             command_interfaces_[i].set_value(std::clamp(tau, -params_.torque_limits[i], params_.torque_limits[i]));
         }
         return;
     }
     for (int i = 0; i < 12; ++i) {
-        command_interfaces_[i * command_types.size()].set_value(cmd->motor_command.q[i]);
-        command_interfaces_[i * command_types.size() + 1].set_value(cmd->motor_command.dq[i]);
-        command_interfaces_[i * command_types.size() + 2].set_value(cmd->motor_command.tau[i]);
-        command_interfaces_[i * command_types.size() + 3].set_value(cmd->motor_command.kp[i]);
-        command_interfaces_[i * command_types.size() + 4].set_value(cmd->motor_command.kd[i]);
+        command_interfaces_[i * command_types.size()].set_value(cmd->joint_pos[i]);
+        command_interfaces_[i * command_types.size() + 1].set_value(cmd->joint_vel[i]);
+        command_interfaces_[i * command_types.size() + 2].set_value(cmd->joint_effort[i]);
+        command_interfaces_[i * command_types.size() + 3].set_value(cmd->kp[i]);
+        command_interfaces_[i * command_types.size() + 4].set_value(cmd->kd[i]);
     }
 }
 
 return_type LeggedController::update(const rclcpp::Time &,
                                      const rclcpp::Duration &) {
-    sendRecv(lowCmd_.get(), lowState_.get());
+    context_.input = *input_buffer_.readFromRT();
+    sendRecv(&context_.command, &context_.state);
     fsm_->run();
     return return_type::OK;
 }

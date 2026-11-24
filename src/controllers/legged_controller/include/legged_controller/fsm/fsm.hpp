@@ -15,7 +15,7 @@ class FSM {
 public:
     FSM(const legged_parameters::Params &params,
         const policy_parameters::Params &policies,
-        const LowlevelState *lowState, LowlevelCmd *lowCmd, const UserInput &input);
+        ControlContext *context);
     ~FSM();
     FSM(const FSM &) = delete;
     FSM &operator=(const FSM &) = delete;
@@ -32,7 +32,7 @@ private:
     const legged_parameters::Params params_;
     const policy_parameters::Params policies_;
     robot_model::QuadrupedRobot robot_model_;
-    const UserInput &user_input_;
+    ControlContext *context_;
     State previous_state_ = State::Passive;
     StatePassive state_passive_;
     StateGetUp state_getup_;

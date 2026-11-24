@@ -9,7 +9,7 @@
 namespace legged_controller {
 void StateFreeStand::enter() {
     init_feet_pos_ = robot_model_.getFeet2BPositions(
-        robot_model::vec12ToVec34(_lowState->motor_state.q),
+        robot_model::vec12ToVec34(context_->state.joint_pos),
         robot_model::FrameType::BODY);
     prev_row_ = prev_pitch_ = prev_yaw_ = prev_height_ = 0;
 }
@@ -24,12 +24,12 @@ void StateFreeStand::run() {
     };
     // Angular rates are in rad/s; height rate is in m/s.
     prev_row_ =
-        limit_rate(-user_input_.lx * 20 * pi / 180, prev_row_, 100 * pi / 180);
+        limit_rate(-context_->input.lx * 20 * pi / 180, prev_row_, 100 * pi / 180);
     prev_pitch_ =
-        limit_rate(user_input_.ly * 15 * pi / 180, prev_pitch_, 100 * pi / 180);
+        limit_rate(context_->input.ly * 15 * pi / 180, prev_pitch_, 100 * pi / 180);
     prev_yaw_ =
-        limit_rate(user_input_.rx * 20 * pi / 180, prev_yaw_, 100 * pi / 180);
-    prev_height_ = limit_rate(user_input_.ry * .04, prev_height_, .2);
+        limit_rate(context_->input.rx * 20 * pi / 180, prev_yaw_, 100 * pi / 180);
+    prev_height_ = limit_rate(context_->input.ry * .04, prev_height_, .2);
     const Eigen::Matrix3d rot_m =
         (Eigen::AngleAxisd(prev_yaw_, Eigen::Vector3d::UnitZ()) *
          Eigen::AngleAxisd(prev_pitch_, Eigen::Vector3d::UnitY()) *
@@ -42,11 +42,11 @@ void StateFreeStand::run() {
             (init_feet_pos_.col(i) - Eigen::Vector3d(0, 0, prev_height_));
     }
     target(robot_model_.getQ(feet_pos, robot_model::FrameType::BODY),
-           _lowCmd);
+           &context_->command);
 }
 
 State StateFreeStand::checkChange() const {
-    switch (user_input_.command) {
+    switch (context_->input.command) {
         case UserCommand::PASSIVE:
             return State::Passive;
         case UserCommand::GET_UP:

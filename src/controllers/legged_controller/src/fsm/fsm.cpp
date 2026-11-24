@@ -7,25 +7,25 @@
 namespace legged_controller {
 FSM::FSM(const legged_parameters::Params &params,
          const policy_parameters::Params &policies,
-         const LowlevelState *lowState, LowlevelCmd *lowCmd, const UserInput &input)
+         ControlContext *context)
     : params_(params),
       policies_(policies),
       robot_model_(params_),
-      user_input_(input),
-      state_passive_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
-      state_getup_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
-      state_getdown_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
-      state_freestand_(robot_model_, params_, lowState, lowCmd, input, previous_state_),
+      context_(context),
+      state_passive_(robot_model_, params_, context, previous_state_),
+      state_getup_(robot_model_, params_, context, previous_state_),
+      state_getdown_(robot_model_, params_, context, previous_state_),
+      state_freestand_(robot_model_, params_, context, previous_state_),
       state_rl0_(State::RL0, robot_model_, params_, policies_.names_map.at("policy0"),
-                 lowState, lowCmd, input, previous_state_),
+                 context, previous_state_),
       state_rl1_(State::RL1, robot_model_, params_, policies_.names_map.at("policy1"),
-                 lowState, lowCmd, input, previous_state_),
+                 context, previous_state_),
       state_rl2_(State::RL2, robot_model_, params_, policies_.names_map.at("policy2"),
-                 lowState, lowCmd, input, previous_state_),
+                 context, previous_state_),
       state_rl3_(State::RL3, robot_model_, params_, policies_.names_map.at("policy3"),
-                 lowState, lowCmd, input, previous_state_),
+                 context, previous_state_),
       state_rl4_(State::RL4, robot_model_, params_, policies_.names_map.at("policy4"),
-                 lowState, lowCmd, input, previous_state_) {
+                 context, previous_state_) {
     initialize();
 }
 
@@ -46,7 +46,7 @@ void FSM::initialize() {
 
 void FSM::run() {
     // Passive overrides a pending transition before the current state runs.
-    if (user_input_.command == UserCommand::PASSIVE) {
+    if (context_->input.command == UserCommand::PASSIVE) {
         next_state_ = &state_passive_;
         mode_ = current_state_ == next_state_ ? Mode::NORMAL : Mode::CHANGE;
     }

@@ -22,7 +22,7 @@ public:
     StateRL(State id, const robot_model::QuadrupedRobot& model,
             const legged_parameters::Params& params,
             const policy_runtime::Parameters& policy,
-            const LowlevelState* lowState, LowlevelCmd* lowCmd, const UserInput& input, const State& previous_state);
+            ControlContext* context, const State& previous_state);
     ~StateRL() override;
     void enter() override;
     void run() override;

@@ -45,10 +45,9 @@ private:
     // Parameter snapshot read during configuration.
     legged_parameters::Params params_;
 
-    // Shared packets and input must outlive the FSM that borrows them.
-    std::unique_ptr<LowlevelState> lowState_ = std::make_unique<LowlevelState>();
-    std::unique_ptr<LowlevelCmd> lowCmd_ = std::make_unique<LowlevelCmd>();
-    UserInput user_input_;
+    // The shared context must outlive the FSM that borrows it.
+    ControlContext context_;
+    realtime_tools::RealtimeBuffer<UserInput> input_buffer_;
 
     // The FSM owns its model, states, and parameter snapshots.
     std::unique_ptr<FSM> fsm_;

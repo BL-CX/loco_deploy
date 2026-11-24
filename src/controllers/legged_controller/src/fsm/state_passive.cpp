@@ -6,15 +6,15 @@
 
 namespace legged_controller {
 void StatePassive::enter() {
-    _lowCmd->motor_command.q.setZero();
-    _lowCmd->motor_command.dq.setZero();
-    _lowCmd->motor_command.kp.setZero();
-    _lowCmd->motor_command.kd.setConstant(params_.fsm.passive_kd);
-    _lowCmd->motor_command.tau.setZero();
+    context_->command.joint_pos.setZero();
+    context_->command.joint_vel.setZero();
+    context_->command.kp.setZero();
+    context_->command.kd.setConstant(params_.fsm.passive_kd);
+    context_->command.joint_effort.setZero();
 }
 
 State StatePassive::checkChange() const {
-    return user_input_.command == UserCommand::GET_UP ? State::GetUp
+    return context_->input.command == UserCommand::GET_UP ? State::GetUp
                                                       : State::Passive;
 }
 }  // namespace legged_controller
