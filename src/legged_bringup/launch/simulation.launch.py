@@ -22,7 +22,7 @@ def launch_setup(context, policy_file):
         ),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(PathJoinSubstitution([
-                FindPackageShare("mujoco_interface"), "launch", "simulation.launch.py",
+                FindPackageShare("legged_bringup"), "launch", "mujoco.launch.py",
             ])),
             launch_arguments={
                 "xacro_file": LaunchConfiguration("xacro_file"),

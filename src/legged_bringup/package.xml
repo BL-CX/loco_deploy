@@ -10,6 +10,8 @@
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>diagnostic_msgs</exec_depend>
   <exec_depend>python3-rich</exec_depend>
@@ -19,7 +21,6 @@
   <exec_depend>legged_controller</exec_depend>
   <exec_depend>keyboard_input</exec_depend>
   <exec_depend>joystick_input</exec_depend>
-  <exec_depend>mujoco_interface</exec_depend>
   <exec_depend>mujoco_ros2_control</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>imu_sensor_broadcaster</exec_depend>
