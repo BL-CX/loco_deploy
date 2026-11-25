@@ -83,8 +83,11 @@ bash build.sh          # ONNX Runtime + LibTorch
 # bash build.sh onnx   # 仅 ONNX Runtime；可运行当前自带的 Go2 ONNX 策略
 # bash build.sh torch  # 仅 LibTorch；用于自行配置的 TorchScript 策略
 ```
-
-脚本自动下载 **ONNX Runtime 1.22.0** 和 **LibTorch 2.5.0 CPU** 至 `.deps/`，再通过 `colcon` 构建。仅编译一个后端时，策略模型也需要选择对应格式。
+| 目标架构 | ONNX Runtime | LibTorch |
+| --- | --- | --- |
+| Linux x86_64	| v1.22.0 |	v2.5.0 CPU |
+| Jetson | v1.22.0 | 按 JetPack 版本安装 |
+| Orange Pi 等aarch64 | v1.22.0 | 不支持 |
 
 ## 仿真运行
 
