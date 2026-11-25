@@ -45,6 +45,6 @@ legged_controller:
           state_size: 33
           encoder_path: $(find-pkg-share legged_bringup)/config/go2/policy/proof_depth/depth_encoder.onnx
           shape: [27, 48]
-          history: [2, 0]
+          history: [3, 0]
           crop: 2
           range: [0.1, 2.0]

@@ -1,12 +1,12 @@
 # Go2 MuJoCo uses a 0.002 s physics timestep.
 /**:
   ros__parameters:
-    update_rate: 500
+    update_rate: 200
     use_sim_time: true
     mujoco_plugins:
       camera:
         type: mujoco_ros2_control_plugins/CameraPlugin
-        camera_publish_rate: 20.0
+        camera_publish_rate: 30.0
         d435_depth:
           frame_name: camera
           depth_topic: /camera/depth/image_raw
@@ -29,3 +29,4 @@ legged_controller:
   ros__parameters:
     command_mode: effort
     imu_name: imu
+    depth_topic: /camera/depth/image_raw
