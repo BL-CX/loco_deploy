@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <pluginlib/class_list_macros.hpp>
 
 namespace legged_controller {
@@ -36,6 +37,7 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
         const auto policies = policy_parameters::ParamListener(get_node(), "policies").get_params();
         context_.input = *input_buffer_.readFromRT();
         fsm_ = std::make_unique<FSM>(params_, policies, &context_);
+        depth_timing_.reset();
         diagnostics_ = std::make_unique<ControllerDiagnostics>(get_node());
     } catch (const std::exception &error) {
         RCLCPP_ERROR(get_node()->get_logger(), "%s", error.what());
@@ -46,7 +48,7 @@ CallbackReturn LeggedController::on_configure(const rclcpp_lifecycle::State &) {
         std::bind(&LeggedController::controlInputCallback, this, std::placeholders::_1));
 
     depth_sub_ = get_node()->create_subscription<sensor_msgs::msg::Image>(
-        params_.depth_topic, rclcpp::SensorDataQoS(),
+        params_.depth_topic, rclcpp::SensorDataQoS().keep_last(1),
         std::bind(&LeggedController::depthCallback, this, std::placeholders::_1));
 
     return CallbackReturn::SUCCESS;
@@ -57,6 +59,10 @@ void LeggedController::controlInputCallback(const control_input_msgs::msg::Input
 }
 
 void LeggedController::depthCallback(sensor_msgs::msg::Image::ConstSharedPtr image) {
+    const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    const auto timing = *depth_timing_.readFromNonRT();
+    const double elapsed = now - timing[0];
+    depth_timing_.writeFromNonRT({now, 1.0 / elapsed});
     auto frames = *depth_images_.readFromNonRT();
     if (!frames[0]) frames.fill(image);
     std::move_backward(frames.begin(), frames.end() - 1, frames.end());
@@ -152,7 +158,7 @@ return_type LeggedController::update(const rclcpp::Time &,
     context_.input = *input_buffer_.readFromRT();
     sendRecv(&context_.command, &context_.state);
     fsm_->run();
-    diagnostics_->sample(fsm_->getState(), context_, fsm_->inferenceTimeMs());
+    diagnostics_->sample(fsm_->getState(), context_, fsm_->inferenceTimeMs(), (*depth_timing_.readFromRT())[1]);
     return return_type::OK;
 }
 }  // namespace legged_controller

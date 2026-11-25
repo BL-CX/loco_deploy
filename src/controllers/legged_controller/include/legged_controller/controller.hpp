@@ -55,6 +55,7 @@ private:
     std::unique_ptr<FSM> fsm_;
     rclcpp::Subscription<control_input_msgs::msg::Inputs>::SharedPtr user_input_sub_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr depth_sub_;
+    realtime_tools::RealtimeBuffer<std::array<double, 2>> depth_timing_;  // Last receive time (s), frequency (Hz).
     realtime_tools::RealtimeBuffer<std::array<sensor_msgs::msg::Image::ConstSharedPtr, 5>> depth_images_;
 };
 }  // namespace legged_controller

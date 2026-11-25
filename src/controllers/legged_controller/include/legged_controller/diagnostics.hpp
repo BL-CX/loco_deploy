@@ -17,6 +17,7 @@ class ControllerDiagnostics {
         robot_model::Vec3 gyro = robot_model::Vec3::Zero();
         Eigen::Quaterniond orientation = Eigen::Quaterniond::Identity();
         double inference_ms = -1.0;
+        double depth_hz = 0.0;
         bool active = false;
     };
     using SnapshotBuffer = realtime_tools::RealtimeBoxBestEffort<Snapshot>;
@@ -34,6 +35,7 @@ class ControllerDiagnostics {
                     value.orientation.x(), value.orientation.y(), value.orientation.z(), value.orientation.w());
         status.addf("Gyro xyz (rad/s)", "%+.2f / %+.2f / %+.2f", value.gyro.x(), value.gyro.y(), value.gyro.z());
         status.addf("Inference (ms)", "%.2f", value.inference_ms);
+        status.addf("Depth RX (Hz)", "%.2f", value.depth_hz);
     }
 
 public:
@@ -43,10 +45,10 @@ public:
         updater_.add("Control loop", std::bind(&ControllerDiagnostics::diagnose, snapshot_, std::placeholders::_1));
     }
 
-    void sample(State state, const ControlContext &context, double inference_ms) {
+    void sample(State state, const ControlContext &context, double inference_ms, double depth_hz) {
         // Best effort: skip this sample if the non-RT reader is copying it.
         snapshot_->trySet(Snapshot{state, context.input, context.state.angular_velocity,
-                                   context.state.orientation, inference_ms, true});
+                                   context.state.orientation, inference_ms, depth_hz, true});
     }
 
     void deactivate() { snapshot_->set(Snapshot{}); }
