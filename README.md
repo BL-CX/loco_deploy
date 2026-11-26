@@ -13,7 +13,7 @@
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-1.22.0-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
 [![LibTorch](https://img.shields.io/badge/LibTorch-2.5.0_CPU-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 
-[快速开始](#快速开始) · [仿真运行](#仿真运行) · [操作指南](docs/controls.md) · [配置说明](#配置说明) · [项目结构](#项目结构)
+[快速开始](#快速开始) · [仿真运行](#仿真运行) · [操作指南](docs/controls.md) · [开发工具](docs/clang_tools.md) · [配置说明](#配置说明) · [项目结构](#项目结构)
 
 </div>
 

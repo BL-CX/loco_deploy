@@ -1,4 +1,8 @@
 {
     "C_Cpp.intelliSenseEngine": "disabled",
-    "editor.inlayHints.enabled": "off"      //Disable Inlay Hints
+    "editor.inlayHints.enabled": "off",      //Disable Inlay Hints
+    "[cpp]": {
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+        "editor.formatOnSave": true
+    }
 }
